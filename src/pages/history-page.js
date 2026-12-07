@@ -11,6 +11,7 @@ export class SmfHistoryPage extends LitElement {
     filterMode: { type: String, state: true }, // 'all' | 'completed' | 'upcoming'
     searchQuery: { type: String, state: true },
     language: { type: String, state: true },
+    modalPeriod: { type: Object, state: true },
   };
 
   createRenderRoot() {
@@ -25,8 +26,14 @@ export class SmfHistoryPage extends LitElement {
     this.filterMode = 'all';
     this.searchQuery = '';
     this.language = store.getState().language;
+    this.modalPeriod = null;
     this._unsub = null;
     this._onDemoReset = () => this._fetchHistory();
+    this._onKeyDown = (e) => {
+      if (e.key === 'Escape' && this.modalPeriod) {
+        this._closeCheckInModal();
+      }
+    };
   }
 
   connectedCallback() {
@@ -35,6 +42,7 @@ export class SmfHistoryPage extends LitElement {
       this.language = state.language;
     });
     window.addEventListener('smf:demo-reset', this._onDemoReset);
+    window.addEventListener('keydown', this._onKeyDown);
     this._fetchHistory();
   }
 
@@ -42,6 +50,7 @@ export class SmfHistoryPage extends LitElement {
     super.disconnectedCallback();
     if (this._unsub) this._unsub();
     window.removeEventListener('smf:demo-reset', this._onDemoReset);
+    window.removeEventListener('keydown', this._onKeyDown);
   }
 
   async _fetchHistory() {
@@ -120,6 +129,100 @@ export class SmfHistoryPage extends LitElement {
       }
       return true;
     });
+  }
+
+  _openCheckInModal(period) {
+    this.modalPeriod = period;
+  }
+
+  _closeCheckInModal() {
+    this.modalPeriod = null;
+  }
+
+  _renderCheckInModal() {
+    const p = this.modalPeriod;
+    if (!p) return '';
+    const ci = p.checkIn || {};
+    const docName = ci.document?.name || (typeof ci.document === 'string' ? ci.document : '');
+    const interviewer = ci.interviewer || this.student?.representative || t('common.na');
+    const dateTime = ci.date ? `${ci.date}${ci.time ? ` · ${ci.time}` : ''}` : t('common.na');
+    const method = ci.medium ? this._formatCheckInMedium(ci.medium) : t('common.na');
+
+    return html`
+      <div
+        class="smf-modal-backdrop"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="smf-history-checkin-modal-title"
+        @click=${(e) => {
+          if (e.target === e.currentTarget) this._closeCheckInModal();
+        }}
+      >
+        <div class="smf-modal-dialog">
+          <div class="d-flex align-items-center justify-content-between gap-2 px-4 py-3 border-bottom bg-light bg-opacity-50">
+            <div class="d-flex align-items-center gap-2 min-width-0">
+              <span class="smf-app-section-icon">
+                <i class="fa-solid fa-clipboard-check"></i>
+              </span>
+              <div>
+                <h2 id="smf-history-checkin-modal-title" class="h6 fw-bold mb-0">
+                  ${t('historyV2.checkInModalTitle')}
+                </h2>
+                <div class="text-muted small tabular-nums">${p.periodCode} · ${p.startDate} – ${p.endDate}</div>
+              </div>
+            </div>
+            <button
+              type="button"
+              class="btn btn-sm btn-label-secondary px-2 py-1"
+              aria-label="${t('historyV2.closeModal')}"
+              @click=${this._closeCheckInModal}
+            >
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+
+          <div class="smf-modal-body p-4 d-flex flex-column gap-3">
+            <div class="row g-3">
+              <div class="col-12 col-sm-6">
+                <label class="form-label">${t('historyV2.checkInInterviewer')}</label>
+                <div class="smf-readonly-field">${interviewer}</div>
+              </div>
+              <div class="col-12 col-sm-6">
+                <label class="form-label">${t('historyV2.checkInDateTime')}</label>
+                <div class="smf-readonly-field tabular-nums">${dateTime}</div>
+              </div>
+              <div class="col-12 col-sm-6">
+                <label class="form-label">${t('historyV2.checkInMethod')}</label>
+                <div class="smf-readonly-field">${method}</div>
+              </div>
+              <div class="col-12 col-sm-6">
+                <label class="form-label">${t('historyV2.checkInDocument')}</label>
+                <div class="smf-readonly-field gap-2">
+                  ${docName
+                    ? html`
+                        <i class="fa-regular fa-file-pdf text-primary flex-shrink-0"></i>
+                        <span class="text-truncate" title="${docName}">${docName}</span>
+                      `
+                    : html`<span class="text-muted">${t('common.na')}</span>`}
+                </div>
+              </div>
+              <div class="col-12">
+                <label class="form-label">${t('historyV2.checkInCommentsLabel')}</label>
+                <div class="smf-readonly-field smf-readonly-textarea">
+                  ${ci.comments || t('historyV2.noComments')}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end px-4 py-3 border-top bg-light bg-opacity-50">
+            <button type="button" class="btn btn-sm btn-label-secondary" @click=${this._closeCheckInModal}>
+              ${t('historyV2.closeModal')}
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
   }
 
   render() {
@@ -303,24 +406,40 @@ export class SmfHistoryPage extends LitElement {
                             ${this._renderDomainStatus(ci.status)}
                           </div>
                           <div class="row g-2 small">
-                            <div class="col-6 col-sm-4">
+                            <div class="${ci.status === 'completed' ? 'col-6 col-sm-3' : 'col-6 col-sm-4'}">
                               <span class="smf-meta-label">${t('history.fields.date')}</span>
                               <span class="smf-meta-value tabular-nums">
                                 ${ciDone && ci.date ? ci.date : t('common.na')}
                               </span>
                             </div>
-                            <div class="col-6 col-sm-4">
+                            <div class="${ci.status === 'completed' ? 'col-6 col-sm-3' : 'col-6 col-sm-4'}">
                               <span class="smf-meta-label">${t('history.fields.uploadDate')}</span>
                               <span class="smf-meta-value tabular-nums">
                                 ${ciDone && ci.uploadDate ? ci.uploadDate : t('common.na')}
                               </span>
                             </div>
-                            <div class="col-12 col-sm-4">
+                            <div class="${ci.status === 'completed' ? 'col-6 col-sm-3' : 'col-12 col-sm-4'}">
                               <span class="smf-meta-label">${t('history.fields.medium')}</span>
                               <span class="smf-meta-value">
                                 ${ciDone && ci.medium ? this._formatCheckInMedium(ci.medium) : t('common.na')}
                               </span>
                             </div>
+                            ${ci.status === 'completed'
+                              ? html`
+                                  <div class="col-6 col-sm-3">
+                                    <span class="smf-meta-label">${t('historyV2.checkInComments')}</span>
+                                    <button
+                                      type="button"
+                                      class="btn btn-sm btn-label-primary py-1 px-2 d-inline-flex align-items-center gap-1 mt-1"
+                                      style="font-size: 0.72rem;"
+                                      @click=${() => this._openCheckInModal(p)}
+                                    >
+                                      <i class="fa-regular fa-comment-dots"></i>
+                                      <span>${t('historyV2.viewComments')}</span>
+                                    </button>
+                                  </div>
+                                `
+                              : ''}
                           </div>
                         </div>
 
@@ -383,6 +502,8 @@ export class SmfHistoryPage extends LitElement {
               </div>
             `}
       </div>
+
+      ${this._renderCheckInModal()}
     `;
   }
 }

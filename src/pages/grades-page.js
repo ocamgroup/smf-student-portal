@@ -9,6 +9,8 @@ export class SmfGradesPage extends LitElement {
     student: { type: Object, state: true },
     loaded: { type: Boolean, state: true },
     language: { type: String, state: true },
+    upcomingExpanded: { type: Boolean, state: true },
+    completedExpanded: { type: Boolean, state: true },
   };
 
   createRenderRoot() {
@@ -21,6 +23,8 @@ export class SmfGradesPage extends LitElement {
     this.student = null;
     this.loaded = false;
     this.language = store.getState().language;
+    this.upcomingExpanded = true;
+    this.completedExpanded = false;
     this._unsub = null;
     this._onDemoReset = () => this._fetchPeriods();
   }
@@ -45,10 +49,33 @@ export class SmfGradesPage extends LitElement {
       const data = await gradesService.getPeriods();
       this.periods = data.periods || [];
       this.student = data.student || null;
+
+      const upcomingCount = this.periods.filter((p) => p.grade?.status === 'pending').length;
+      const completedCount = this.periods.filter((p) => p.grade?.status !== 'pending').length;
+
+      if (upcomingCount > 0) {
+        this.upcomingExpanded = true;
+        this.completedExpanded = false;
+      } else if (completedCount > 0) {
+        this.upcomingExpanded = false;
+        this.completedExpanded = true;
+      } else {
+        this.upcomingExpanded = true;
+        this.completedExpanded = false;
+      }
+
       this.loaded = true;
     } catch {
       this.loaded = true;
     }
+  }
+
+  _toggleUpcoming() {
+    this.upcomingExpanded = !this.upcomingExpanded;
+  }
+
+  _toggleCompleted() {
+    this.completedExpanded = !this.completedExpanded;
   }
 
   render() {
@@ -111,63 +138,91 @@ export class SmfGradesPage extends LitElement {
           </div>
         </section>
 
-        <!-- Upcoming Periods Section (Cards Grid) -->
+        <!-- Upcoming Periods Section (Collapsible Cards Grid) -->
         <section>
-          <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-3">
+          <button
+            type="button"
+            class="smf-section-toggle ${this.upcomingExpanded ? 'is-open' : ''}"
+            aria-expanded="${this.upcomingExpanded ? 'true' : 'false'}"
+            @click=${this._toggleUpcoming}
+          >
             <div>
               <h2 class="h5 fw-bold mb-0">${t('grades.upcomingSection')}</h2>
               <p class="text-muted small mb-0">${t('grades.upcomingHint')}</p>
             </div>
-            <span class="text-muted small fw-semibold tabular-nums">${upcoming.length}</span>
-          </div>
+            <span class="d-inline-flex align-items-center gap-2 flex-shrink-0 ms-auto">
+              <span class="badge bg-primary smf-count-badge tabular-nums">${upcoming.length}</span>
+              <i class="fa-solid ${this.upcomingExpanded ? 'fa-chevron-up' : 'fa-chevron-down'} text-muted small"></i>
+            </span>
+          </button>
 
-          ${this.loaded && upcoming.length === 0
+          ${this.upcomingExpanded
             ? html`
-                <div class="smf-card p-4 text-center text-muted">
-                  <i class="fa-solid fa-circle-check text-success fs-3 mb-2 d-block"></i>
-                  <p class="mb-0">${t('grades.emptyUpcoming')}</p>
+                <div class="mt-3">
+                  ${this.loaded && upcoming.length === 0
+                    ? html`
+                        <div class="smf-card p-4 text-center text-muted">
+                          <i class="fa-solid fa-circle-check text-success fs-3 mb-2 d-block"></i>
+                          <p class="mb-0">${t('grades.emptyUpcoming')}</p>
+                        </div>
+                      `
+                    : html`
+                        <div class="row g-3 g-lg-4">
+                          ${upcoming.map(
+                            (period) => html`
+                              <div class="col-12 col-md-6 col-xl-4">
+                                <smf-period-card .period=${period} mode="grades"></smf-period-card>
+                              </div>
+                            `
+                          )}
+                        </div>
+                      `}
                 </div>
               `
-            : html`
-                <div class="row g-3 g-lg-4">
-                  ${upcoming.map(
-                    (period) => html`
-                      <div class="col-12 col-md-6 col-xl-4">
-                        <smf-period-card .period=${period} mode="grades"></smf-period-card>
-                      </div>
-                    `
-                  )}
-                </div>
-              `}
+            : ''}
         </section>
 
-        <!-- Completed / Submitted Periods Section (Cards Grid) -->
+        <!-- Completed / Submitted Periods Section (Collapsible Cards Grid) -->
         <section>
-          <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-3">
+          <button
+            type="button"
+            class="smf-section-toggle ${this.completedExpanded ? 'is-open' : ''}"
+            aria-expanded="${this.completedExpanded ? 'true' : 'false'}"
+            @click=${this._toggleCompleted}
+          >
             <div>
               <h2 class="h5 fw-bold mb-0">${t('grades.completedSection')}</h2>
               <p class="text-muted small mb-0">${t('grades.completedHint')}</p>
             </div>
-            <span class="text-muted small fw-semibold tabular-nums">${completed.length}</span>
-          </div>
+            <span class="d-inline-flex align-items-center gap-2 flex-shrink-0 ms-auto">
+              <span class="badge bg-primary smf-count-badge tabular-nums">${completed.length}</span>
+              <i class="fa-solid ${this.completedExpanded ? 'fa-chevron-up' : 'fa-chevron-down'} text-muted small"></i>
+            </span>
+          </button>
 
-          ${this.loaded && completed.length === 0
+          ${this.completedExpanded
             ? html`
-                <div class="smf-card p-4 text-center text-muted">
-                  <p class="mb-0">${t('grades.emptyCompleted')}</p>
+                <div class="mt-3">
+                  ${this.loaded && completed.length === 0
+                    ? html`
+                        <div class="smf-card p-4 text-center text-muted">
+                          <p class="mb-0">${t('grades.emptyCompleted')}</p>
+                        </div>
+                      `
+                    : html`
+                        <div class="row g-3 g-lg-4">
+                          ${completed.map(
+                            (period) => html`
+                              <div class="col-12 col-md-6 col-xl-4">
+                                <smf-period-card .period=${period} mode="grades"></smf-period-card>
+                              </div>
+                            `
+                          )}
+                        </div>
+                      `}
                 </div>
               `
-            : html`
-                <div class="row g-3 g-lg-4">
-                  ${completed.map(
-                    (period) => html`
-                      <div class="col-12 col-md-6 col-xl-4">
-                        <smf-period-card .period=${period} mode="grades"></smf-period-card>
-                      </div>
-                    `
-                  )}
-                </div>
-              `}
+            : ''}
         </section>
       </div>
     `;

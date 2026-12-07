@@ -12,7 +12,7 @@ function escapeHtml(str) {
 
 export class SmfEvolutionChart extends LitElement {
   static properties = {
-    variant: { type: String }, // 'grades' | 'costs'
+    variant: { type: String }, // 'grades' | 'costs' | 'payments'
     periods: { type: Array },
     student: { type: Object },
     language: { type: String },
@@ -424,6 +424,182 @@ export class SmfEvolutionChart extends LitElement {
     };
   }
 
+  _buildPaymentsChartConfig(periods) {
+    const categories = periods.map((p) => p.periodCode);
+    const payoutData = [];
+    const awardedData = [];
+
+    for (const p of periods) {
+      const paymentDone = p.payment?.status && p.payment.status !== 'pending';
+      const gradeSubmitted = p.grade?.status && p.grade.status !== 'pending';
+
+      payoutData.push(paymentDone ? Number(p.payment.payoutUsd || 0) : null);
+      awardedData.push(
+        gradeSubmitted && p.grade?.scholarshipAmount !== undefined && p.grade?.scholarshipAmount !== null
+          ? Number(p.grade.scholarshipAmount)
+          : null
+      );
+    }
+
+    const capPerPeriod = Number(this.student?.mmpPerPeriod || 25000);
+    const capData = periods.map((p) => Number(p.mmpPerPeriod || capPerPeriod));
+
+    return {
+      chart: {
+        type: 'line',
+        backgroundColor: 'transparent',
+        style: {
+          fontFamily: "'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+        },
+        spacing: [12, 10, 8, 6],
+      },
+      title: { text: null },
+      credits: { enabled: false },
+      xAxis: {
+        categories,
+        lineColor: '#e6e8ef',
+        tickColor: '#e6e8ef',
+        labels: {
+          style: {
+            color: '#566a7f',
+            fontSize: '12px',
+            fontWeight: '600',
+          },
+        },
+      },
+      yAxis: {
+        min: 0,
+        gridLineColor: '#eef1f5',
+        gridLineDashStyle: 'Dash',
+        title: {
+          text: t('home.charts.usdAxis'),
+          style: {
+            color: '#8592a3',
+            fontSize: '11px',
+            fontWeight: '600',
+          },
+        },
+        labels: {
+          formatter: function () {
+            if (this.value >= 1000) {
+              return `$${(this.value / 1000).toFixed(this.value % 1000 === 0 ? 0 : 1)}k`;
+            }
+            return `$${this.value}`;
+          },
+          style: {
+            color: '#566a7f',
+            fontSize: '11px',
+            fontFamily: "'JetBrains Mono', monospace",
+          },
+        },
+      },
+      legend: {
+        align: 'left',
+        verticalAlign: 'top',
+        itemStyle: {
+          color: '#566a7f',
+          fontSize: '12px',
+          fontWeight: '600',
+        },
+        itemHoverStyle: {
+          color: '#384551',
+        },
+      },
+      tooltip: {
+        shared: true,
+        useHTML: true,
+        backgroundColor: '#ffffff',
+        borderColor: '#e6e8ef',
+        borderRadius: 8,
+        shadow: {
+          color: 'rgba(67, 89, 113, 0.14)',
+          offsetX: 0,
+          offsetY: 4,
+          width: 12,
+        },
+        formatter: function () {
+          const idx = this.points?.[0]?.point?.index ?? 0;
+          const period = periods[idx];
+          const paymentDone = period?.payment?.status && period.payment.status !== 'pending';
+          const gradeSubmitted = period?.grade?.status && period.grade.status !== 'pending';
+          const header = `<div style="font-weight:700;color:#384551;margin-bottom:4px;">${escapeHtml(this.x)} <span style="font-weight:500;color:#8592a3;font-size:11px;">(${escapeHtml(period?.startDate)} – ${escapeHtml(period?.endDate)})</span></div>`;
+          if (!paymentDone && !gradeSubmitted) {
+            return `${header}<div style="color:#8592a3;font-size:12px;">${escapeHtml(t('home.charts.pendingPaymentValue'))}</div>`;
+          }
+          const fmt = (n) =>
+            `$${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+          const lines = [];
+          if (paymentDone) {
+            lines.push(
+              `<div><span style="color:#16a34a;">●</span> ${escapeHtml(t('home.charts.payoutSeries'))}: <strong style="font-family:'JetBrains Mono',monospace;color:#384551;">${fmt(period.payment.payoutUsd)}</strong></div>`
+            );
+          } else {
+            lines.push(
+              `<div><span style="color:#16a34a;">●</span> ${escapeHtml(t('home.charts.payoutSeries'))}: <span style="color:#8592a3;">${escapeHtml(t('home.charts.pendingPaymentValue'))}</span></div>`
+            );
+          }
+          if (gradeSubmitted && period.grade?.scholarshipAmount !== undefined) {
+            lines.push(
+              `<div><span style="color:#2563eb;">●</span> ${escapeHtml(t('home.charts.awardedSeries'))}: <strong style="font-family:'JetBrains Mono',monospace;color:#384551;">${fmt(period.grade.scholarshipAmount)}</strong></div>`
+            );
+          }
+          if (paymentDone && period.payment?.date) {
+            lines.push(
+              `<div>${escapeHtml(t('history.fields.date'))}: <strong style="font-family:'JetBrains Mono',monospace;color:#384551;">${escapeHtml(period.payment.date)}</strong></div>`
+            );
+          }
+          return `${header}<div style="font-size:12px;color:#566a7f;line-height:1.6;">${lines.join('')}</div>`;
+        },
+      },
+      plotOptions: {
+        line: {
+          connectNulls: false,
+        },
+        series: {
+          animation: { duration: 350 },
+        },
+      },
+      series: [
+        {
+          name: t('home.charts.payoutSeries'),
+          data: payoutData,
+          color: '#16a34a',
+          lineWidth: 3,
+          marker: {
+            enabled: true,
+            radius: 5,
+            fillColor: '#ffffff',
+            lineWidth: 2.5,
+            lineColor: '#16a34a',
+          },
+        },
+        {
+          name: t('home.charts.awardedSeries'),
+          data: awardedData,
+          color: '#2563eb',
+          lineWidth: 2,
+          marker: {
+            enabled: true,
+            symbol: 'diamond',
+            radius: 4.5,
+            fillColor: '#ffffff',
+            lineWidth: 2,
+            lineColor: '#2563eb',
+          },
+        },
+        {
+          name: t('home.charts.mmpCapSeries'),
+          data: capData,
+          color: '#dc2626',
+          dashStyle: 'ShortDash',
+          lineWidth: 1.5,
+          marker: { enabled: false },
+          enableMouseTracking: false,
+        },
+      ],
+    };
+  }
+
   _renderChart() {
     const container = this.querySelector(`#${this._containerId}`);
     if (!container) return;
@@ -435,10 +611,14 @@ export class SmfEvolutionChart extends LitElement {
       return;
     }
 
-    const config =
-      this.variant === 'costs'
-        ? this._buildCostsChartConfig(periods)
-        : this._buildGradesChartConfig(periods);
+    let config;
+    if (this.variant === 'costs') {
+      config = this._buildCostsChartConfig(periods);
+    } else if (this.variant === 'payments') {
+      config = this._buildPaymentsChartConfig(periods);
+    } else {
+      config = this._buildGradesChartConfig(periods);
+    }
 
     if (this._chart) {
       this._chart.destroy();

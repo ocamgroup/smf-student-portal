@@ -18,6 +18,10 @@ export const SCHOLARSHIP_PROFILE = {
   role: 'Scholarship Student',
   institution: 'Penn State University',
   program: 'B.S. Computer Science',
+  campaign: 'SMF USA U',
+  country: 'United States',
+  level: 'University',
+  representative: 'Laura Bennett',
   periodType: 'Semestral',
   paymentType: 'Prepaid',
   mmpPerYear: 50000,
@@ -72,7 +76,7 @@ function createInitialApplicationProfile() {
       date: '09/12/2025',
       school: 'Penn State University',
       student: 'Berry Anya',
-      representative: '',
+      representative: 'Laura Bennett',
     },
     studentInfo: {
       firstName: 'Anya',
@@ -348,8 +352,15 @@ function createInitialDatabase() {
         checkIn: {
           status: 'completed',
           date: '02/20/2018',
+          time: '10:30 AM',
           uploadDate: '02/21/2018',
           medium: 'videoCall',
+          interviewer: 'Laura Bennett / Advisor',
+          document: {
+            name: 'Anya_Berry_CheckIn_U1S1.pdf',
+          },
+          comments:
+            'Anya completed her first semester in Computer Science & Calculus with strong academic standing (3.72 GPA). She is actively involved in student mentoring and engineering study groups, remains aligned with her degree plan, and has no academic or financial blockers for the upcoming period.',
         },
         payment: {
           status: 'completed',
@@ -371,8 +382,8 @@ function createInitialDatabase() {
         mmpPerPeriod: 25000,
         grade: { status: 'pending' },
         costs: { status: 'pending' },
-        checkIn: { status: 'pending' },
-        payment: { status: 'pending' },
+        checkIn: { status: 'pending', daysPending: 12 },
+        payment: { status: 'pending', daysPending: 0 },
       },
       {
         id: 'U2S1',
@@ -530,11 +541,38 @@ export function loadDatabase() {
         if (!parsed.applicationProfile || !parsed.applicationProfile.studentInfo || !parsed.applicationProfile.essay) {
           parsed.applicationProfile = seed.applicationProfile;
           migrated = true;
+        } else if (!parsed.applicationProfile.header?.representative) {
+          parsed.applicationProfile.header = {
+            ...seed.applicationProfile.header,
+            ...parsed.applicationProfile.header,
+            representative: seed.applicationProfile.header.representative,
+          };
+          migrated = true;
         }
         parsed.periods = parsed.periods.map((p) => {
-          if (p.checkIn && p.payment) return p;
-          migrated = true;
           const seedPeriod = seedById.get(p.id);
+          if (p.checkIn && p.payment) {
+            if (
+              p.checkIn.status === 'completed' &&
+              seedPeriod?.checkIn &&
+              (!p.checkIn.document || !p.checkIn.comments || !p.checkIn.interviewer)
+            ) {
+              migrated = true;
+              return {
+                ...p,
+                checkIn: {
+                  ...seedPeriod.checkIn,
+                  ...p.checkIn,
+                  document: p.checkIn.document || seedPeriod.checkIn.document,
+                  comments: p.checkIn.comments || seedPeriod.checkIn.comments,
+                  interviewer: p.checkIn.interviewer || seedPeriod.checkIn.interviewer,
+                  time: p.checkIn.time || seedPeriod.checkIn.time,
+                },
+              };
+            }
+            return p;
+          }
+          migrated = true;
           return {
             ...p,
             checkIn: p.checkIn || seedPeriod?.checkIn || { status: 'pending' },

@@ -1197,6 +1197,8 @@ smf-date-input {
   color: var(--smf-text-heading);
   font-weight: 700;
   text-align: right;
+  min-width: 0;
+  max-width: 66%;
 }
 
 .smf-stage-empty-body {
@@ -1236,3 +1238,71 @@ smf-date-input {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* --- Collapsible Section Header (Grades) --- */
+.smf-section-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1.1rem;
+  border-radius: 0.55rem;
+  background-color: var(--smf-surface);
+  border: 1px solid rgba(67, 89, 113, 0.08);
+  box-shadow: var(--smf-card-shadow);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.smf-section-toggle:hover,
+.smf-section-toggle:focus-visible {
+  border-color: var(--smf-primary-soft-border);
+  background-color: #fffcf7;
+  box-shadow: var(--smf-card-shadow-hover);
+  outline: none;
+}
+
+.smf-section-toggle.is-open {
+  border-color: var(--smf-primary-soft-border);
+}
+
+.smf-count-badge {
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.38em 0.7em;
+  border-radius: 0.4rem;
+  color: #ffffff;
+}
+
+/* --- Check-In Comments Modal --- */
+.smf-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(27, 36, 48, 0.45);
+  backdrop-filter: blur(2px);
+  z-index: 1080;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.smf-modal-dialog {
+  width: 100%;
+  max-width: 620px;
+  max-height: calc(100vh - 2rem);
+  background-color: var(--smf-surface);
+  border: 1px solid var(--smf-border);
+  border-radius: 0.65rem;
+  box-shadow: 0 14px 40px rgba(27, 36, 48, 0.22);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.smf-modal-body {
+  overflow-y: auto;
+}
+
