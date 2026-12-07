@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SeeMeForward - Student Scholarship Portal</title>
+    <meta name="description" content="SeeMeForward scholarship student portal for submitting grades, educational costs, and reviewing period history." />
+    <meta property="og:title" content="SeeMeForward - Student Scholarship Portal" />
+    <meta property="og:description" content="SeeMeForward scholarship student portal for submitting grades, educational costs, and reviewing period history." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" href="/assets/aistudio/image_c25c3908.png" />
+
+    <!-- Google Fonts: Public Sans (Sneat), Plus Jakarta Sans (Display), JetBrains Mono (Tabular data) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Bootstrap 5 CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      crossorigin="anonymous"
+    />
+
+    <!-- FontAwesome 6 Free -->
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+      rel="stylesheet"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+
+    <!-- jQWidgets Base CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/jqwidgets-scripts@19.2.0/jqwidgets/styles/jqx.base.css"
+      rel="stylesheet"
+      crossorigin="anonymous"
+    />
+
+    <!-- Sneat + SeeMeForward Theme Overrides -->
+    <link rel="stylesheet" href="/src/styles/theme.css" />
+
+    <!-- Explicit Import Map for native browser ES Modules (no build step) -->
+    <script type="importmap">
+      {
+        "imports": {
+          "lit": "https://cdn.jsdelivr.net/npm/lit@3.2.1/index.js",
+          "lit/": "https://cdn.jsdelivr.net/npm/lit@3.2.1/",
+          "@lit/reactive-element": "https://cdn.jsdelivr.net/npm/@lit/reactive-element@2.0.4/reactive-element.js",
+          "@lit/reactive-element/": "https://cdn.jsdelivr.net/npm/@lit/reactive-element@2.0.4/",
+          "lit-html": "https://cdn.jsdelivr.net/npm/lit-html@3.2.1/lit-html.js",
+          "lit-html/": "https://cdn.jsdelivr.net/npm/lit-html@3.2.1/",
+          "lit-element": "https://cdn.jsdelivr.net/npm/lit-element@4.1.1/lit-element.js",
+          "lit-element/": "https://cdn.jsdelivr.net/npm/lit-element@4.1.1/",
+          "axios": "https://cdn.jsdelivr.net/npm/axios@1.7.9/dist/esm/axios.min.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <smf-app></smf-app>
+    <!-- jQuery & jQWidgets jqxDateTimeInput -->
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jqwidgets-scripts@19.2.0/jqwidgets/jqxcore.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jqwidgets-scripts@19.2.0/jqwidgets/globalization/globalize.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jqwidgets-scripts@19.2.0/jqwidgets/globalization/globalize.culture.en-US.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jqwidgets-scripts@19.2.0/jqwidgets/globalization/globalize.culture.es-ES.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jqwidgets-scripts@19.2.0/jqwidgets/jqxtooltip.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jqwidgets-scripts@19.2.0/jqwidgets/jqxcalendar.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jqwidgets-scripts@19.2.0/jqwidgets/jqxdatetimeinput.js" crossorigin="anonymous"></script>
+    <!-- Highcharts -->
+    <script src="https://cdn.jsdelivr.net/npm/highcharts@11.4.8/highcharts.js" crossorigin="anonymous"></script>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
