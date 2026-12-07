@@ -30,6 +30,14 @@ export default {
     enShort: 'EN',
     esShort: 'ES',
   },
+  format: {
+    thousandsSeparator: ',',
+    decimalSeparator: '.',
+    dateFormat: 'MM/DD/YYYY',
+    jqxDateFormat: 'MM/dd/yyyy',
+    jqxCulture: 'en-US',
+    datePlaceholder: 'mm/dd/yyyy',
+  },
   nav: {
     home: 'Home',
     grades: 'Grades',
@@ -368,9 +376,9 @@ export default {
     costDueTitle: 'Cost report due for period {period}',
     costDueBody: 'Submit tuition and living receipts for period {period} to keep disbursements on schedule.',
     gradeApprovedTitle: 'Period U1S1 grades approved',
-    gradeApprovedBody: 'Your 3.72 GPA (100% MMP) submission for Penn State University was verified.',
+    gradeApprovedBody: 'Your {gpa} GPA ({percentMmp}% MMP) submission for Penn State University was verified.',
     costDisbursedTitle: 'Period U1S1 disbursement completed',
-    costDisbursedBody: 'Total verified expenses of $16,550.00 US$ processed under Prepaid plan.',
+    costDisbursedBody: 'Total verified expenses of {amount} US$ processed under Prepaid plan.',
   },
   profile: {
     pageTitle: 'Student Profile & Application',
@@ -411,7 +419,7 @@ export default {
     fields: {
       firstName: 'First Name',
       lastName: 'Last Name',
-      birthdate: 'Birthdate (DD/MM/YYYY)',
+      birthdate: 'Birthdate (MM/DD/YYYY)',
       gender: 'Gender',
       address1: 'Address 1',
       address2: 'Address 2',

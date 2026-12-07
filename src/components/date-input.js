@@ -1,5 +1,6 @@
 import { LitElement, html } from 'lit';
 import { store } from '../state/store.js';
+import { getFormatConfig } from '../i18n/index.js';
 
 /**
  * Reusable Lit wrapper around jQWidgets jqxDateTimeInput.
@@ -80,17 +81,11 @@ export class SmfDateInput extends LitElement {
   }
 
   _getLocaleConfig(lang) {
-    if (lang === 'es') {
-      return {
-        formatString: 'dd/MM/yyyy',
-        culture: 'es-ES',
-        placeHolder: 'dd/mm/aaaa',
-      };
-    }
+    const cfg = getFormatConfig(lang);
     return {
-      formatString: 'MM/dd/yyyy',
-      culture: 'en-US',
-      placeHolder: 'mm/dd/yyyy',
+      formatString: cfg.jqxDateFormat,
+      culture: cfg.jqxCulture,
+      placeHolder: cfg.datePlaceholder,
     };
   }
 

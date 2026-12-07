@@ -1,7 +1,7 @@
 import { LitElement, html } from 'lit';
 import { store } from '../state/store.js';
 import { profileService } from '../api/profileService.js';
-import { t } from '../i18n/index.js';
+import { t, formatDate, formatNumber } from '../i18n/index.js';
 
 const SECTION_DEFS = [
   { key: 'studentInfo', icon: 'fa-solid fa-user', titleKey: 'profile.sections.studentInfo' },
@@ -110,14 +110,6 @@ export class SmfProfilePage extends LitElement {
     return value;
   }
 
-  _formatNumber(val) {
-    const num = Number(val);
-    if (val === null || val === undefined || val === '' || Number.isNaN(num)) {
-      return t('common.na');
-    }
-    return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  }
-
   _formatPhone(code, phone) {
     if (!phone) return t('common.na');
     return code ? `${code} ${phone}` : phone;
@@ -185,7 +177,7 @@ export class SmfProfilePage extends LitElement {
           ${this._renderReadonlyField(t('profile.header.campaign'), h.campaign, 'col-6 col-md-4 col-xl-2')}
           ${this._renderReadonlyField(t('profile.header.level'), h.level, 'col-6 col-md-4 col-xl-2')}
           ${this._renderReadonlyField(t('profile.header.country'), h.country, 'col-6 col-md-4 col-xl-2')}
-          ${this._renderReadonlyField(t('profile.header.date'), h.date, 'col-6 col-md-4 col-xl-2', true)}
+          ${this._renderReadonlyField(t('profile.header.date'), formatDate(h.date), 'col-6 col-md-4 col-xl-2', true)}
           ${this._renderReadonlyField(t('profile.header.school'), h.school, 'col-12 col-md-8 col-xl-4')}
           ${this._renderReadonlyField(t('profile.header.student'), h.student, 'col-12 col-md-6')}
           ${this._renderReadonlyField(t('profile.header.representative'), h.representative, 'col-12 col-md-6')}
@@ -201,7 +193,7 @@ export class SmfProfilePage extends LitElement {
       <div class="row g-3">
         ${this._renderReadonlyField(t('profile.fields.firstName'), s.firstName)}
         ${this._renderReadonlyField(t('profile.fields.lastName'), s.lastName)}
-        ${this._renderReadonlyField(t('profile.fields.birthdate'), s.birthdate, 'col-12 col-md-6', true)}
+        ${this._renderReadonlyField(t('profile.fields.birthdate'), formatDate(s.birthdate), 'col-12 col-md-6', true)}
         ${this._renderReadonlyField(t('profile.fields.gender'), s.gender)}
         ${this._renderReadonlyField(t('profile.fields.address1'), s.address1)}
         ${this._renderReadonlyField(t('profile.fields.address2'), s.address2)}
@@ -241,7 +233,7 @@ export class SmfProfilePage extends LitElement {
                 ${this._renderReadonlyField(t('profile.fields.occupation'), m.occupation)}
                 ${this._renderReadonlyField(t('profile.fields.firstName'), m.firstName)}
                 ${this._renderReadonlyField(t('profile.fields.lastName'), m.lastName)}
-                ${this._renderReadonlyField(t('profile.fields.birthdate'), m.birthdate, 'col-12 col-md-6', true)}
+                ${this._renderReadonlyField(t('profile.fields.birthdate'), formatDate(m.birthdate), 'col-12 col-md-6', true)}
                 ${this._renderReadonlyField(t('profile.fields.gender'), m.gender)}
                 ${this._renderReadonlyField(t('profile.fields.address1'), m.address1)}
                 ${this._renderReadonlyField(t('profile.fields.address2'), m.address2)}
@@ -268,9 +260,9 @@ export class SmfProfilePage extends LitElement {
     const c = this.profile?.currentAcademicInfo || {};
     const rankingStr =
       c.rankingPosition || c.rankingOf
-        ? `${t('profile.fields.position')} ${this._val(c.rankingPosition)} ${t('profile.fields.ofLabel')} ${this._val(c.rankingOf)}`
+        ? `${t('profile.fields.position')} ${formatNumber(c.rankingPosition, { decimals: 0 })} ${t('profile.fields.ofLabel')} ${formatNumber(c.rankingOf, { decimals: 0 })}`
         : t('common.na');
-    const approvalStr = `${t('profile.fields.min')} ${this._formatNumber(c.approvalMin)} · ${t('profile.fields.max')} ${this._formatNumber(c.approvalMax)}`;
+    const approvalStr = `${t('profile.fields.min')} ${formatNumber(c.approvalMin)} · ${t('profile.fields.max')} ${formatNumber(c.approvalMax)}`;
 
     return html`
       <div class="row g-3">
@@ -286,12 +278,12 @@ export class SmfProfilePage extends LitElement {
         ${this._renderReadonlyField(t('profile.fields.city'), c.city)}
         ${this._renderReadonlyField(t('profile.fields.zip'), c.zip, 'col-12 col-md-6', true)}
         ${this._renderReadonlyField(t('profile.fields.completedAcademicLevel'), c.completedAcademicLevel, 'col-12 col-md-4')}
-        ${this._renderReadonlyField(t('profile.fields.gpa'), this._formatNumber(c.gpa), 'col-6 col-md-4', true)}
-        ${this._renderReadonlyField(t('profile.fields.cumGpa'), this._formatNumber(c.cumGpa), 'col-6 col-md-4', true)}
+        ${this._renderReadonlyField(t('profile.fields.gpa'), formatNumber(c.gpa), 'col-6 col-md-4', true)}
+        ${this._renderReadonlyField(t('profile.fields.cumGpa'), formatNumber(c.cumGpa), 'col-6 col-md-4', true)}
         ${this._renderReadonlyField(t('profile.fields.classRanking'), rankingStr, 'col-12 col-md-6', true)}
         ${this._renderReadonlyField(t('profile.fields.approvalGradeRange'), approvalStr, 'col-12 col-md-6', true)}
         ${this._renderFileField(t('profile.fields.attachGradeRecords'), c.gradeRecordsFile, 'col-12 col-md-6')}
-        ${this._renderReadonlyField(t('profile.fields.levelCompletionDate'), c.levelCompletionDate, 'col-12 col-md-6', true)}
+        ${this._renderReadonlyField(t('profile.fields.levelCompletionDate'), formatDate(c.levelCompletionDate), 'col-12 col-md-6', true)}
       </div>
     `;
   }
@@ -302,12 +294,17 @@ export class SmfProfilePage extends LitElement {
       <div class="row g-3">
         ${this._renderReadonlyField(
           t('profile.fields.annualHouseholdIncome'),
-          `$${this._formatNumber(f.annualHouseholdIncome)}`,
+          formatNumber(f.annualHouseholdIncome, { prefix: '$' }),
           'col-12 col-md-6',
           true
         )}
         ${this._renderFileField(t('profile.fields.attachSupportDocs'), f.supportDocumentFile, 'col-12 col-md-6')}
-        ${this._renderReadonlyField(t('profile.fields.dependentsCount'), f.dependentsCount, 'col-12 col-md-6', true)}
+        ${this._renderReadonlyField(
+          t('profile.fields.dependentsCount'),
+          formatNumber(f.dependentsCount, { decimals: 0 }),
+          'col-12 col-md-6',
+          true
+        )}
         ${this._renderReadonlyField(t('profile.fields.parentsOccupation'), f.parentsOccupation, 'col-12 col-md-6')}
         ${this._renderReadonlyField(t('profile.fields.comments'), f.comments, 'col-12', false, true)}
       </div>
@@ -332,8 +329,8 @@ export class SmfProfilePage extends LitElement {
               <div class="row g-3">
                 ${this._renderReadonlyField(t('profile.fields.activityName'), a.activityName, 'col-12 col-md-6')}
                 ${this._renderReadonlyField(t('profile.fields.location'), a.location, 'col-12 col-md-6')}
-                ${this._renderReadonlyField(t('profile.fields.dateFrom'), a.dateFrom, 'col-6', true)}
-                ${this._renderReadonlyField(t('profile.fields.dateTo'), a.dateTo, 'col-6', true)}
+                ${this._renderReadonlyField(t('profile.fields.dateFrom'), formatDate(a.dateFrom), 'col-6', true)}
+                ${this._renderReadonlyField(t('profile.fields.dateTo'), formatDate(a.dateTo), 'col-6', true)}
                 ${this._renderReadonlyField(t('profile.fields.contactName'), a.contactName, 'col-12 col-md-4')}
                 ${this._renderReadonlyField(t('profile.fields.phone'), this._formatPhone(a.phoneCode, a.phone), 'col-12 col-md-4', true)}
                 ${this._renderReadonlyField(t('profile.fields.email'), a.email, 'col-12 col-md-4')}
@@ -432,13 +429,13 @@ export class SmfProfilePage extends LitElement {
         ${this._renderReadonlyField(t('profile.fields.academicLevel'), ap.academicLevel)}
         ${this._renderReadonlyField(t('profile.fields.degreeMajor'), ap.degreeMajor)}
         ${this._renderReadonlyField(t('profile.fields.websiteUrl'), ap.websiteUrl, 'col-12')}
-        ${this._renderReadonlyField(t('profile.fields.projectedStartingDate'), ap.projectedStartingDate, 'col-12 col-md-4', true)}
-        ${this._renderReadonlyField(t('profile.fields.projectedYears'), ap.projectedYears, 'col-6 col-md-4', true)}
-        ${this._renderReadonlyField(t('profile.fields.initialYear'), ap.initialYear, 'col-6 col-md-4', true)}
+        ${this._renderReadonlyField(t('profile.fields.projectedStartingDate'), formatDate(ap.projectedStartingDate), 'col-12 col-md-4', true)}
+        ${this._renderReadonlyField(t('profile.fields.projectedYears'), formatNumber(ap.projectedYears, { decimals: 0 }), 'col-6 col-md-4', true)}
+        ${this._renderReadonlyField(t('profile.fields.initialYear'), formatNumber(ap.initialYear, { decimals: 0 }), 'col-6 col-md-4', true)}
         ${this._renderReadonlyField(t('profile.fields.typeOfPeriod'), ap.typeOfPeriod, 'col-6 col-md-3')}
         ${this._renderReadonlyField(t('profile.fields.initialPeriod'), ap.initialPeriod, 'col-6 col-md-3')}
-        ${this._renderReadonlyField(t('profile.fields.startDateInitialPeriod'), ap.startDateInitialPeriod, 'col-6 col-md-3', true)}
-        ${this._renderReadonlyField(t('profile.fields.endDateInitialPeriod'), ap.endDateInitialPeriod, 'col-6 col-md-3', true)}
+        ${this._renderReadonlyField(t('profile.fields.startDateInitialPeriod'), formatDate(ap.startDateInitialPeriod), 'col-6 col-md-3', true)}
+        ${this._renderReadonlyField(t('profile.fields.endDateInitialPeriod'), formatDate(ap.endDateInitialPeriod), 'col-6 col-md-3', true)}
         ${this._renderFileField(t('profile.fields.curriculumFile'), ap.curriculumFile, 'col-12')}
         ${this._renderReadonlyField(t('profile.fields.additionalComments'), ap.additionalComments, 'col-12', false, true)}
       </div>
@@ -463,8 +460,8 @@ export class SmfProfilePage extends LitElement {
             </span>
           </div>
         </div>
-        ${this._renderReadonlyField(t('profile.fields.minPassGrade'), this._formatNumber(g.minPassGrade), 'col-12 col-md-6', true)}
-        ${this._renderReadonlyField(t('profile.fields.maxGrade'), this._formatNumber(g.maxGrade), 'col-12 col-md-6', true)}
+        ${this._renderReadonlyField(t('profile.fields.minPassGrade'), formatNumber(g.minPassGrade), 'col-12 col-md-6', true)}
+        ${this._renderReadonlyField(t('profile.fields.maxGrade'), formatNumber(g.maxGrade), 'col-12 col-md-6', true)}
         ${this._renderFileField(t('profile.fields.documentGradeFormat'), g.documentGradeFormatFile, 'col-12')}
         ${this._renderReadonlyField(t('profile.fields.additionalComments'), g.additionalComments, 'col-12', false, true)}
       </div>
@@ -478,23 +475,23 @@ export class SmfProfilePage extends LitElement {
       <div class="row g-3">
         ${this._renderReadonlyField(
           t('profile.fields.educAmountPerPeriod', { type: periodType }),
-          this._formatNumber(ec.educAmountPerPeriod),
+          formatNumber(ec.educAmountPerPeriod),
           'col-12 col-md-4',
           true
         )}
         ${this._renderReadonlyField(t('profile.fields.currency'), ec.currency, 'col-12 col-md-4')}
         ${this._renderFileField(t('profile.fields.docCost'), ec.docCostFile, 'col-12 col-md-4')}
-        ${this._renderReadonlyField(t('profile.fields.exchangeRate'), this._formatNumber(ec.exchangeRate), 'col-6 col-md-3', true)}
+        ${this._renderReadonlyField(t('profile.fields.exchangeRate'), formatNumber(ec.exchangeRate), 'col-6 col-md-3', true)}
         ${this._renderFileField(t('profile.fields.supEx'), ec.supExFile, 'col-6 col-md-3')}
         ${this._renderReadonlyField(
           t('profile.fields.educUsdPerPeriod', { type: periodType }),
-          `$${this._formatNumber(ec.educUsdPerPeriod)}`,
+          formatNumber(ec.educUsdPerPeriod, { prefix: '$' }),
           'col-6 col-md-3',
           true
         )}
         ${this._renderReadonlyField(
           t('profile.fields.educUsdPerYear'),
-          `$${this._formatNumber(ec.educUsdPerYear)}`,
+          formatNumber(ec.educUsdPerYear, { prefix: '$' }),
           'col-6 col-md-3',
           true
         )}
@@ -517,10 +514,10 @@ export class SmfProfilePage extends LitElement {
             <div class="p-3 rounded-3 border" style="background-color: #fafbfd;">
               <div class="row g-3">
                 ${this._renderReadonlyField(t('profile.fields.concept'), item.concept, 'col-12 col-md-4')}
-                ${this._renderReadonlyField(t('profile.fields.amount'), this._formatNumber(item.amount), 'col-6 col-md-2', true)}
+                ${this._renderReadonlyField(t('profile.fields.amount'), formatNumber(item.amount), 'col-6 col-md-2', true)}
                 ${this._renderReadonlyField(t('profile.fields.currency'), item.currency, 'col-6 col-md-2')}
-                ${this._renderReadonlyField(t('profile.fields.exchangeRate'), this._formatNumber(item.exchangeRate), 'col-6 col-md-2', true)}
-                ${this._renderReadonlyField(t('profile.fields.amountUsd'), `$${this._formatNumber(item.amountUsd)}`, 'col-6 col-md-2', true)}
+                ${this._renderReadonlyField(t('profile.fields.exchangeRate'), formatNumber(item.exchangeRate), 'col-6 col-md-2', true)}
+                ${this._renderReadonlyField(t('profile.fields.amountUsd'), formatNumber(item.amountUsd, { prefix: '$' }), 'col-6 col-md-2', true)}
                 ${this._renderFileField(t('profile.fields.supEx'), item.supExFile, 'col-12 col-md-6')}
                 ${this._renderFileField(t('profile.fields.docCost'), item.docCostFile, 'col-12 col-md-6')}
               </div>
@@ -529,7 +526,7 @@ export class SmfProfilePage extends LitElement {
         )}
         <div class="d-flex justify-content-end align-items-center gap-2 pt-2 border-top small">
           <span class="text-muted fw-semibold">${t('profile.totalUsd')}:</span>
-          <span class="font-mono-num fw-bold text-primary fs-6">$${this._formatNumber(totalUsd)}</span>
+          <span class="font-mono-num fw-bold text-primary fs-6">${formatNumber(totalUsd, { prefix: '$' })}</span>
         </div>
       </div>
     `;

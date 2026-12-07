@@ -9,6 +9,7 @@ import {
   saveDatabase,
   resetDatabase,
 } from './mockData.js';
+import { formatNumber } from '../i18n/index.js';
 
 function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -176,8 +177,18 @@ async function mockAdapter(config) {
         es: `Notas enviadas para ${periodId}`,
       },
       customBody: {
-        en: `Avg. Grade ${avgGrades.toFixed(2)} (${calc.percentMmp}% MMP) is now under review.`,
-        es: `Promedio ${avgGrades.toFixed(2)} (${calc.percentMmp}% MMP) está ahora en revisión.`,
+        en: `Avg. Grade ${formatNumber(avgGrades, { lang: 'en' })} (${formatNumber(calc.percentMmp, {
+          minDecimals: 0,
+          maxDecimals: 2,
+          suffix: '%',
+          lang: 'en',
+        })} MMP) is now under review.`,
+        es: `Promedio ${formatNumber(avgGrades, { lang: 'es' })} (${formatNumber(calc.percentMmp, {
+          minDecimals: 0,
+          maxDecimals: 2,
+          suffix: '%',
+          lang: 'es',
+        })} MMP) está ahora en revisión.`,
       },
       route: '/grades',
       createdAt: 'Just now',
@@ -259,8 +270,8 @@ async function mockAdapter(config) {
         es: `Costos enviados para ${periodId}`,
       },
       customBody: {
-        en: `Expense report totaling $${totalUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })} US$ is in review.`,
-        es: `Reporte de gastos por $${totalUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })} US$ está en revisión.`,
+        en: `Expense report totaling ${formatNumber(totalUsd, { prefix: '$', lang: 'en' })} US$ is in review.`,
+        es: `Reporte de gastos por ${formatNumber(totalUsd, { prefix: '$', lang: 'es' })} US$ está en revisión.`,
       },
       route: '/costs',
       createdAt: 'Just now',

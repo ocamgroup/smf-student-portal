@@ -30,6 +30,14 @@ export default {
     enShort: 'EN',
     esShort: 'ES',
   },
+  format: {
+    thousandsSeparator: '.',
+    decimalSeparator: ',',
+    dateFormat: 'DD/MM/YYYY',
+    jqxDateFormat: 'dd/MM/yyyy',
+    jqxCulture: 'es-ES',
+    datePlaceholder: 'dd/mm/aaaa',
+  },
   nav: {
     home: 'Inicio',
     grades: 'Notas',
@@ -368,9 +376,9 @@ export default {
     costDueTitle: 'Costos pendientes para el periodo {period}',
     costDueBody: 'Envía los recibos escolares y otros gastos del periodo {period} para mantener tus desembolsos al día.',
     gradeApprovedTitle: 'Notas del periodo U1S1 aprobadas',
-    gradeApprovedBody: 'Tu promedio de 3.72 (100% MMP) en Penn State University fue verificado.',
+    gradeApprovedBody: 'Tu promedio de {gpa} ({percentMmp}% MMP) en Penn State University fue verificado.',
     costDisbursedTitle: 'Desembolso del periodo U1S1 completado',
-    costDisbursedBody: 'Se procesaron gastos verificados por $16,550.00 US$ bajo modalidad Prepago.',
+    costDisbursedBody: 'Se procesaron gastos verificados por {amount} US$ bajo modalidad Prepago.',
   },
   profile: {
     pageTitle: 'Perfil y Aplicación del Estudiante',

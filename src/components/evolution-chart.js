@@ -1,5 +1,5 @@
 import { LitElement, html } from 'lit';
-import { t } from '../i18n/index.js';
+import { t, formatDate, formatNumber } from '../i18n/index.js';
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -74,6 +74,7 @@ export class SmfEvolutionChart extends LitElement {
   }
 
   _buildGradesChartConfig(periods) {
+    const lang = this.language;
     const categories = periods.map((p) => p.periodCode);
     const avgGradesData = [];
     const stGradeData = [];
@@ -130,7 +131,7 @@ export class SmfEvolutionChart extends LitElement {
           },
           labels: {
             formatter: function () {
-              return Number(this.value).toFixed(2);
+              return formatNumber(this.value, { decimals: 2, lang });
             },
             style: {
               color: '#b45309',
@@ -155,7 +156,7 @@ export class SmfEvolutionChart extends LitElement {
           },
           labels: {
             formatter: function () {
-              return Number(this.value).toFixed(0);
+              return formatNumber(this.value, { decimals: 0, lang });
             },
             style: {
               color: '#2563eb',
@@ -193,13 +194,14 @@ export class SmfEvolutionChart extends LitElement {
           const idx = this.points?.[0]?.point?.index ?? 0;
           const period = periods[idx];
           const isSubmitted = period?.grade?.status && period.grade.status !== 'pending';
-          const header = `<div style="font-weight:700;color:#384551;margin-bottom:4px;">${escapeHtml(this.x)} <span style="font-weight:500;color:#8592a3;font-size:11px;">(${escapeHtml(period?.startDate)} – ${escapeHtml(period?.endDate)})</span></div>`;
+          const rangeText = `${formatDate(period?.startDate, { lang })} – ${formatDate(period?.endDate, { lang })}`;
+          const header = `<div style="font-weight:700;color:#384551;margin-bottom:4px;">${escapeHtml(this.x)} <span style="font-weight:500;color:#8592a3;font-size:11px;">(${escapeHtml(rangeText)})</span></div>`;
           if (!isSubmitted) {
             return `${header}<div style="color:#8592a3;font-size:12px;">${escapeHtml(t('home.charts.pendingValue'))}</div>`;
           }
-          const avg = Number(period.grade.avgGrades).toFixed(2);
-          const stGrade = period.grade.stGrade !== undefined ? Number(period.grade.stGrade).toFixed(2) : '—';
-          const mmp = period.grade.percentMmp !== undefined ? `${Number(period.grade.percentMmp).toFixed(2)}%` : '—';
+          const avg = formatNumber(period.grade.avgGrades, { decimals: 2, lang });
+          const stGrade = formatNumber(period.grade.stGrade, { decimals: 2, lang });
+          const mmp = formatNumber(period.grade.percentMmp, { decimals: 2, suffix: '%', lang });
           return `${header}
             <div style="font-size:12px;color:#566a7f;line-height:1.6;">
               <div><span style="color:#d97706;">●</span> ${escapeHtml(t('home.charts.avgGradeSeries'))}: <strong style="font-family:'JetBrains Mono',monospace;color:#384551;">${avg}</strong></div>
@@ -251,6 +253,7 @@ export class SmfEvolutionChart extends LitElement {
   }
 
   _buildCostsChartConfig(periods) {
+    const lang = this.language;
     const categories = periods.map((p) => p.periodCode);
     const totalData = [];
     const schoolData = [];
@@ -310,9 +313,14 @@ export class SmfEvolutionChart extends LitElement {
         labels: {
           formatter: function () {
             if (this.value >= 1000) {
-              return `$${(this.value / 1000).toFixed(this.value % 1000 === 0 ? 0 : 1)}k`;
+              return formatNumber(this.value / 1000, {
+                decimals: this.value % 1000 === 0 ? 0 : 1,
+                prefix: '$',
+                suffix: 'k',
+                lang,
+              });
             }
-            return `$${this.value}`;
+            return formatNumber(this.value, { decimals: 0, prefix: '$', lang });
           },
           style: {
             color: '#566a7f',
@@ -349,12 +357,12 @@ export class SmfEvolutionChart extends LitElement {
           const idx = this.points?.[0]?.point?.index ?? 0;
           const period = periods[idx];
           const isSubmitted = period?.costs?.status && period.costs.status !== 'pending';
-          const header = `<div style="font-weight:700;color:#384551;margin-bottom:4px;">${escapeHtml(this.x)} <span style="font-weight:500;color:#8592a3;font-size:11px;">(${escapeHtml(period?.startDate)} – ${escapeHtml(period?.endDate)})</span></div>`;
+          const rangeText = `${formatDate(period?.startDate, { lang })} – ${formatDate(period?.endDate, { lang })}`;
+          const header = `<div style="font-weight:700;color:#384551;margin-bottom:4px;">${escapeHtml(this.x)} <span style="font-weight:500;color:#8592a3;font-size:11px;">(${escapeHtml(rangeText)})</span></div>`;
           if (!isSubmitted) {
             return `${header}<div style="color:#8592a3;font-size:12px;">${escapeHtml(t('home.charts.pendingValue'))}</div>`;
           }
-          const fmt = (n) =>
-            `$${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+          const fmt = (n) => formatNumber(n || 0, { prefix: '$', lang });
           return `${header}
             <div style="font-size:12px;color:#566a7f;line-height:1.6;">
               <div><span style="color:#d97706;">●</span> ${escapeHtml(t('home.charts.totalCostSeries'))}: <strong style="font-family:'JetBrains Mono',monospace;color:#384551;">${fmt(period.costs.totalUsd)}</strong></div>
@@ -425,6 +433,7 @@ export class SmfEvolutionChart extends LitElement {
   }
 
   _buildPaymentsChartConfig(periods) {
+    const lang = this.language;
     const categories = periods.map((p) => p.periodCode);
     const payoutData = [];
     const awardedData = [];
@@ -482,9 +491,14 @@ export class SmfEvolutionChart extends LitElement {
         labels: {
           formatter: function () {
             if (this.value >= 1000) {
-              return `$${(this.value / 1000).toFixed(this.value % 1000 === 0 ? 0 : 1)}k`;
+              return formatNumber(this.value / 1000, {
+                decimals: this.value % 1000 === 0 ? 0 : 1,
+                prefix: '$',
+                suffix: 'k',
+                lang,
+              });
             }
-            return `$${this.value}`;
+            return formatNumber(this.value, { decimals: 0, prefix: '$', lang });
           },
           style: {
             color: '#566a7f',
@@ -522,12 +536,12 @@ export class SmfEvolutionChart extends LitElement {
           const period = periods[idx];
           const paymentDone = period?.payment?.status && period.payment.status !== 'pending';
           const gradeSubmitted = period?.grade?.status && period.grade.status !== 'pending';
-          const header = `<div style="font-weight:700;color:#384551;margin-bottom:4px;">${escapeHtml(this.x)} <span style="font-weight:500;color:#8592a3;font-size:11px;">(${escapeHtml(period?.startDate)} – ${escapeHtml(period?.endDate)})</span></div>`;
+          const rangeText = `${formatDate(period?.startDate, { lang })} – ${formatDate(period?.endDate, { lang })}`;
+          const header = `<div style="font-weight:700;color:#384551;margin-bottom:4px;">${escapeHtml(this.x)} <span style="font-weight:500;color:#8592a3;font-size:11px;">(${escapeHtml(rangeText)})</span></div>`;
           if (!paymentDone && !gradeSubmitted) {
             return `${header}<div style="color:#8592a3;font-size:12px;">${escapeHtml(t('home.charts.pendingPaymentValue'))}</div>`;
           }
-          const fmt = (n) =>
-            `$${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+          const fmt = (n) => formatNumber(n || 0, { prefix: '$', lang });
           const lines = [];
           if (paymentDone) {
             lines.push(
@@ -545,7 +559,7 @@ export class SmfEvolutionChart extends LitElement {
           }
           if (paymentDone && period.payment?.date) {
             lines.push(
-              `<div>${escapeHtml(t('history.fields.date'))}: <strong style="font-family:'JetBrains Mono',monospace;color:#384551;">${escapeHtml(period.payment.date)}</strong></div>`
+              `<div>${escapeHtml(t('history.fields.date'))}: <strong style="font-family:'JetBrains Mono',monospace;color:#384551;">${escapeHtml(formatDate(period.payment.date, { lang }))}</strong></div>`
             );
           }
           return `${header}<div style="font-size:12px;color:#566a7f;line-height:1.6;">${lines.join('')}</div>`;

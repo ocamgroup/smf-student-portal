@@ -5,7 +5,7 @@ import { costsService } from '../api/costsService.js';
 import { historyService } from '../api/historyService.js';
 import { profileService } from '../api/profileService.js';
 import { router } from '../router/router.js';
-import { t } from '../i18n/index.js';
+import { t, formatDate, formatNumber } from '../i18n/index.js';
 
 export class SmfHomePage extends LitElement {
   static properties = {
@@ -67,11 +67,6 @@ export class SmfHomePage extends LitElement {
     } catch {
       this.loaded = true;
     }
-  }
-
-  _formatUsd(val) {
-    const num = Number(val) || 0;
-    return `$${num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   }
 
   render() {
@@ -237,10 +232,10 @@ export class SmfHomePage extends LitElement {
               <div class="p-3 rounded-3 border bg-light bg-opacity-50 h-100">
                 <div class="text-muted small fw-semibold">${t('home.stats.reportedCosts')}</div>
                 <div class="h4 fw-bold mb-0 mt-1 font-mono-num">
-                  ${this._formatUsd(totalCostsReported)}
+                  ${formatNumber(totalCostsReported, { prefix: '$' })}
                 </div>
                 <div class="text-muted mt-1 font-mono-num" style="font-size: 0.75rem;">
-                  ${t('grades.kpiMaxMmp')}: ${this._formatUsd(student?.mmpPerPeriod || 25000)}
+                  ${t('grades.kpiMaxMmp')}: ${formatNumber(student?.mmpPerPeriod || 25000, { prefix: '$' })}
                 </div>
               </div>
             </div>
@@ -249,10 +244,10 @@ export class SmfHomePage extends LitElement {
               <div class="p-3 rounded-3 border bg-light bg-opacity-50 h-100">
                 <div class="text-muted small fw-semibold">${t('home.stats.scholarshipPaid')}</div>
                 <div class="h4 fw-bold mb-0 mt-1 text-success font-mono-num">
-                  ${this._formatUsd(totalScholarshipPaid)}
+                  ${formatNumber(totalScholarshipPaid, { prefix: '$' })}
                 </div>
                 <div class="text-muted mt-1 font-mono-num" style="font-size: 0.75rem;">
-                  ${t('home.stats.totalMmp')}: ${this._formatUsd(totalProgramMmp)}
+                  ${t('home.stats.totalMmp')}: ${formatNumber(totalProgramMmp, { prefix: '$' })}
                 </div>
               </div>
             </div>
@@ -417,7 +412,7 @@ export class SmfHomePage extends LitElement {
                         <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
                           <div>
                             <div class="text-muted small fw-semibold tabular-nums">
-                              #${firstPendingCheckIn.periodNumber} · ${firstPendingCheckIn.startDate} – ${firstPendingCheckIn.endDate}
+                              #${firstPendingCheckIn.periodNumber} · ${formatDate(firstPendingCheckIn.startDate)} – ${formatDate(firstPendingCheckIn.endDate)}
                             </div>
                             <h3 class="h5 mb-0 fw-bold text-dark mt-1">${firstPendingCheckIn.periodCode}</h3>
                           </div>
@@ -431,13 +426,13 @@ export class SmfHomePage extends LitElement {
                           <div>
                             <span class="smf-meta-label">${t('home.pendingFields.date')}</span>
                             <span class="smf-meta-value tabular-nums">
-                              ${firstPendingCheckIn.checkIn?.date || firstPendingCheckIn.endDate}
+                              ${formatDate(firstPendingCheckIn.checkIn?.date || firstPendingCheckIn.endDate)}
                             </span>
                           </div>
                           <div>
                             <span class="smf-meta-label">${t('home.pendingFields.daysPending')}</span>
                             <span class="smf-meta-value font-mono-num">
-                              ${firstPendingCheckIn.checkIn?.daysPending ?? 0}
+                              ${formatNumber(firstPendingCheckIn.checkIn?.daysPending ?? 0, { decimals: 0 })}
                             </span>
                           </div>
                           <div>
@@ -522,7 +517,7 @@ export class SmfHomePage extends LitElement {
                         <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
                           <div>
                             <div class="text-muted small fw-semibold tabular-nums">
-                              #${firstPendingPayment.periodNumber}/${totalPeriods} · ${firstPendingPayment.startDate}
+                              #${firstPendingPayment.periodNumber}/${totalPeriods} · ${formatDate(firstPendingPayment.startDate)}
                             </div>
                             <h3 class="h5 mb-0 fw-bold text-dark mt-1">${firstPendingPayment.periodCode}</h3>
                           </div>
@@ -535,12 +530,12 @@ export class SmfHomePage extends LitElement {
                         <div class="smf-meta-grid py-3 border-top border-bottom mb-3">
                           <div>
                             <span class="smf-meta-label">${t('home.pendingFields.termEnd')}</span>
-                            <span class="smf-meta-value tabular-nums">${firstPendingPayment.endDate}</span>
+                            <span class="smf-meta-value tabular-nums">${formatDate(firstPendingPayment.endDate)}</span>
                           </div>
                           <div>
                             <span class="smf-meta-label">${t('home.pendingFields.days')}</span>
                             <span class="smf-meta-value font-mono-num">
-                              ${firstPendingPayment.payment?.daysPending ?? 0}
+                              ${formatNumber(firstPendingPayment.payment?.daysPending ?? 0, { decimals: 0 })}
                             </span>
                           </div>
                           <div>
@@ -570,18 +565,19 @@ export class SmfHomePage extends LitElement {
                           <div>
                             <span class="smf-meta-label">${t('home.pendingFields.scholarshipAmountPeriod')}</span>
                             <span class="smf-meta-value font-mono-num text-primary">
-                              ${this._formatUsd(
+                              ${formatNumber(
                                 firstPendingPayment.grade?.status !== 'pending' &&
                                   firstPendingPayment.grade?.scholarshipAmount !== undefined
                                   ? firstPendingPayment.grade.scholarshipAmount
-                                  : firstPendingPayment.payment?.scholarshipAmount ?? 0
+                                  : firstPendingPayment.payment?.scholarshipAmount ?? 0,
+                                { prefix: '$' }
                               )}
                             </span>
                           </div>
                           <div>
                             <span class="smf-meta-label">${t('home.pendingFields.mmpPeriod')}</span>
                             <span class="smf-meta-value font-mono-num">
-                              ${this._formatUsd(firstPendingPayment.mmpPerPeriod)}
+                              ${formatNumber(firstPendingPayment.mmpPerPeriod, { prefix: '$' })}
                             </span>
                           </div>
                         </div>
@@ -632,9 +628,9 @@ export class SmfHomePage extends LitElement {
               <div class="text-muted">${t('home.charts.latestGrade')}</div>
               <div class="fw-bold text-dark font-mono-num">
                 ${latestGradePeriod
-                  ? `${Number(latestGradePeriod.grade.avgGrades).toFixed(2)} / ${Number(
+                  ? `${formatNumber(latestGradePeriod.grade.avgGrades)} / ${formatNumber(
                       latestGradePeriod.grade.stGrade
-                    ).toFixed(2)} · ${latestGradePeriod.periodCode}`
+                    )} · ${latestGradePeriod.periodCode}`
                   : t('common.na')}
               </div>
             </div>
@@ -671,7 +667,7 @@ export class SmfHomePage extends LitElement {
               <div class="text-muted">${t('home.charts.latestTotal')}</div>
               <div class="fw-bold text-dark font-mono-num">
                 ${latestCostPeriod
-                  ? `${this._formatUsd(latestCostPeriod.costs.totalUsd)} · ${latestCostPeriod.periodCode}`
+                  ? `${formatNumber(latestCostPeriod.costs.totalUsd, { prefix: '$' })} · ${latestCostPeriod.periodCode}`
                   : t('common.na')}
               </div>
             </div>
@@ -708,7 +704,7 @@ export class SmfHomePage extends LitElement {
               <div class="text-muted">${t('home.charts.latestPayment')}</div>
               <div class="fw-bold text-dark font-mono-num">
                 ${latestPaymentPeriod
-                  ? `${this._formatUsd(latestPaymentPeriod.payment.payoutUsd)} · ${latestPaymentPeriod.periodCode}`
+                  ? `${formatNumber(latestPaymentPeriod.payment.payoutUsd, { prefix: '$' })} · ${latestPaymentPeriod.periodCode}`
                   : t('common.na')}
               </div>
             </div>

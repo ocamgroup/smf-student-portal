@@ -1,7 +1,7 @@
 import { LitElement, html } from 'lit';
 import { store } from '../state/store.js';
 import { historyService } from '../api/historyService.js';
-import { t } from '../i18n/index.js';
+import { t, formatDate, formatNumber } from '../i18n/index.js';
 
 export class SmfHistoryPage extends LitElement {
   static properties = {
@@ -64,12 +64,6 @@ export class SmfHistoryPage extends LitElement {
     }
   }
 
-  _formatUsd(val) {
-    const num = Number(val);
-    if (val === null || val === undefined || Number.isNaN(num)) return t('common.na');
-    return `$${num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  }
-
   _formatCheckInMedium(medium) {
     if (!medium) return t('common.na');
     const known = {
@@ -124,7 +118,7 @@ export class SmfHistoryPage extends LitElement {
       if (this.filterMode === 'upcoming' && !hasUpcoming) return false;
 
       if (q) {
-        const hay = `${p.periodCode} ${p.startDate} ${p.endDate} ${p.periodNumber}`.toLowerCase();
+        const hay = `${p.periodCode} ${p.startDate} ${p.endDate} ${formatDate(p.startDate)} ${formatDate(p.endDate)} ${p.periodNumber}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -145,7 +139,7 @@ export class SmfHistoryPage extends LitElement {
     const ci = p.checkIn || {};
     const docName = ci.document?.name || (typeof ci.document === 'string' ? ci.document : '');
     const interviewer = ci.interviewer || this.student?.representative || t('common.na');
-    const dateTime = ci.date ? `${ci.date}${ci.time ? ` · ${ci.time}` : ''}` : t('common.na');
+    const dateTime = ci.date ? `${formatDate(ci.date)}${ci.time ? ` · ${ci.time}` : ''}` : t('common.na');
     const method = ci.medium ? this._formatCheckInMedium(ci.medium) : t('common.na');
 
     return html`
@@ -168,7 +162,9 @@ export class SmfHistoryPage extends LitElement {
                 <h2 id="smf-history-checkin-modal-title" class="h6 fw-bold mb-0">
                   ${t('historyV2.checkInModalTitle')}
                 </h2>
-                <div class="text-muted small tabular-nums">${p.periodCode} · ${p.startDate} – ${p.endDate}</div>
+                <div class="text-muted small tabular-nums">
+                  ${p.periodCode} · ${formatDate(p.startDate)} – ${formatDate(p.endDate)}
+                </div>
               </div>
             </div>
             <button
@@ -315,7 +311,7 @@ export class SmfHistoryPage extends LitElement {
                         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-2 border-bottom">
                           <div>
                             <div class="text-muted small fw-semibold tabular-nums">
-                              ${t('history.fields.periodNum')} ${p.periodNumber} · ${p.startDate} – ${p.endDate}
+                              ${t('history.fields.periodNum')} ${p.periodNumber} · ${formatDate(p.startDate)} – ${formatDate(p.endDate)}
                             </div>
                             <h2 class="h5 fw-bold text-dark mb-0 mt-1">
                               ${p.periodCode}
@@ -338,24 +334,28 @@ export class SmfHistoryPage extends LitElement {
                           <div class="row g-2 small">
                             <div class="col-6 col-sm-3">
                               <span class="smf-meta-label">${t('history.fields.date')}</span>
-                              <span class="smf-meta-value tabular-nums">${gDone ? g.dateSent : t('common.na')}</span>
+                              <span class="smf-meta-value tabular-nums">
+                                ${gDone ? formatDate(g.dateSent) : t('common.na')}
+                              </span>
                             </div>
                             <div class="col-6 col-sm-3">
                               <span class="smf-meta-label">${t('history.fields.avgGrades')}</span>
                               <span class="smf-meta-value font-mono-num">
-                                ${gDone ? Number(g.avgGrades).toFixed(2) : t('common.na')}
+                                ${gDone ? formatNumber(g.avgGrades) : t('common.na')}
                               </span>
                             </div>
                             <div class="col-6 col-sm-3">
                               <span class="smf-meta-label">${t('history.fields.stGrade')}</span>
                               <span class="smf-meta-value font-mono-num">
-                                ${gDone ? Number(g.stGrade).toFixed(2) : t('common.na')}
+                                ${gDone ? formatNumber(g.stGrade) : t('common.na')}
                               </span>
                             </div>
                             <div class="col-6 col-sm-3">
                               <span class="smf-meta-label">${t('history.fields.percentMmp')}</span>
                               <span class="smf-meta-value font-mono-num text-primary">
-                                ${gDone ? `${g.percentMmp}%` : t('common.na')}
+                                ${gDone
+                                  ? formatNumber(g.percentMmp, { minDecimals: 0, maxDecimals: 2, suffix: '%' })
+                                  : t('common.na')}
                               </span>
                             </div>
                           </div>
@@ -373,24 +373,26 @@ export class SmfHistoryPage extends LitElement {
                           <div class="row g-2 small">
                             <div class="col-6 col-sm-3">
                               <span class="smf-meta-label">${t('history.fields.date')}</span>
-                              <span class="smf-meta-value tabular-nums">${cDone ? c.dateSent : t('common.na')}</span>
+                              <span class="smf-meta-value tabular-nums">
+                                ${cDone ? formatDate(c.dateSent) : t('common.na')}
+                              </span>
                             </div>
                             <div class="col-6 col-sm-3">
                               <span class="smf-meta-label">${t('history.fields.cost')}</span>
                               <span class="smf-meta-value font-mono-num">
-                                ${cDone ? this._formatUsd(c.schoolCostTotal) : t('common.na')}
+                                ${cDone ? formatNumber(c.schoolCostTotal, { prefix: '$' }) : t('common.na')}
                               </span>
                             </div>
                             <div class="col-6 col-sm-3">
                               <span class="smf-meta-label">${t('history.fields.others')}</span>
                               <span class="smf-meta-value font-mono-num">
-                                ${cDone ? this._formatUsd(c.otherCostsTotal) : t('common.na')}
+                                ${cDone ? formatNumber(c.otherCostsTotal, { prefix: '$' }) : t('common.na')}
                               </span>
                             </div>
                             <div class="col-6 col-sm-3">
                               <span class="smf-meta-label">${t('history.fields.total')}</span>
                               <span class="smf-meta-value font-mono-num text-primary">
-                                ${cDone ? this._formatUsd(c.totalUsd) : t('common.na')}
+                                ${cDone ? formatNumber(c.totalUsd, { prefix: '$' }) : t('common.na')}
                               </span>
                             </div>
                           </div>
@@ -409,13 +411,13 @@ export class SmfHistoryPage extends LitElement {
                             <div class="${ci.status === 'completed' ? 'col-6 col-sm-3' : 'col-6 col-sm-4'}">
                               <span class="smf-meta-label">${t('history.fields.date')}</span>
                               <span class="smf-meta-value tabular-nums">
-                                ${ciDone && ci.date ? ci.date : t('common.na')}
+                                ${ciDone && ci.date ? formatDate(ci.date) : t('common.na')}
                               </span>
                             </div>
                             <div class="${ci.status === 'completed' ? 'col-6 col-sm-3' : 'col-6 col-sm-4'}">
                               <span class="smf-meta-label">${t('history.fields.uploadDate')}</span>
                               <span class="smf-meta-value tabular-nums">
-                                ${ciDone && ci.uploadDate ? ci.uploadDate : t('common.na')}
+                                ${ciDone && ci.uploadDate ? formatDate(ci.uploadDate) : t('common.na')}
                               </span>
                             </div>
                             <div class="${ci.status === 'completed' ? 'col-6 col-sm-3' : 'col-12 col-sm-4'}">
@@ -456,25 +458,25 @@ export class SmfHistoryPage extends LitElement {
                             <div class="col-6 col-sm-3">
                               <span class="smf-meta-label">${t('history.fields.date')}</span>
                               <span class="smf-meta-value tabular-nums">
-                                ${payDone && pay.date ? pay.date : t('common.na')}
+                                ${payDone && pay.date ? formatDate(pay.date) : t('common.na')}
                               </span>
                             </div>
                             <div class="col-6 col-sm-3">
                               <span class="smf-meta-label">${t('history.fields.uploadDate')}</span>
                               <span class="smf-meta-value tabular-nums">
-                                ${payDone && pay.uploadDate ? pay.uploadDate : t('common.na')}
+                                ${payDone && pay.uploadDate ? formatDate(pay.uploadDate) : t('common.na')}
                               </span>
                             </div>
                             <div class="col-6 col-sm-3">
                               <span class="smf-meta-label">${t('history.fields.scheduled')}</span>
                               <span class="smf-meta-value tabular-nums">
-                                ${pay.scheduled ? pay.scheduled : t('common.na')}
+                                ${pay.scheduled ? formatDate(pay.scheduled) : t('common.na')}
                               </span>
                             </div>
                             <div class="col-6 col-sm-3">
                               <span class="smf-meta-label">${t('history.fields.payoutUsd')}</span>
                               <span class="smf-meta-value font-mono-num text-primary">
-                                ${payDone ? this._formatUsd(pay.payoutUsd) : t('common.na')}
+                                ${payDone ? formatNumber(pay.payoutUsd, { prefix: '$' }) : t('common.na')}
                               </span>
                             </div>
                           </div>
@@ -485,13 +487,13 @@ export class SmfHistoryPage extends LitElement {
                           <div>
                             <span class="text-muted">${t('history.fields.mmp')}:</span>
                             <span class="font-mono-num fw-semibold text-dark ms-1">
-                              ${this._formatUsd(p.mmpPerPeriod)}
+                              ${formatNumber(p.mmpPerPeriod, { prefix: '$' })}
                             </span>
                           </div>
                           <div>
                             <span class="text-muted">${t('history.fields.scholarshipAmount')}:</span>
                             <span class="font-mono-num fw-bold text-dark ms-1">
-                              ${gDone ? this._formatUsd(g.scholarshipAmount) : t('common.na')}
+                              ${gDone ? formatNumber(g.scholarshipAmount, { prefix: '$' }) : t('common.na')}
                             </span>
                           </div>
                         </div>

@@ -1,7 +1,7 @@
 import { LitElement, html } from 'lit';
 import { store } from '../state/store.js';
 import { costsService } from '../api/costsService.js';
-import { t } from '../i18n/index.js';
+import { t, formatNumber } from '../i18n/index.js';
 
 export class SmfCostsPage extends LitElement {
   static properties = {
@@ -131,7 +131,7 @@ export class SmfCostsPage extends LitElement {
               <div class="p-3 rounded-3 border bg-light bg-opacity-50 h-100">
                 <div class="text-muted small fw-semibold">${t('costs.kpiPeriodBudget')}</div>
                 <div class="h4 fw-bold mb-0 mt-1 font-mono-num">
-                  $${Number(this.student?.mmpPerPeriod || 25000).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                  ${formatNumber(this.student?.mmpPerPeriod || 25000, { prefix: '$' })}
                 </div>
               </div>
             </div>

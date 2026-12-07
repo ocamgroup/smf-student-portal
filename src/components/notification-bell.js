@@ -2,7 +2,7 @@ import { LitElement, html } from 'lit';
 import { store } from '../state/store.js';
 import { notificationsService } from '../api/notificationsService.js';
 import { router } from '../router/router.js';
-import { t } from '../i18n/index.js';
+import { t, formatDate, formatNumber } from '../i18n/index.js';
 
 export class SmfNotificationBell extends LitElement {
   static properties = {
@@ -83,18 +83,33 @@ export class SmfNotificationBell extends LitElement {
     this.notifications = res.notifications || [];
   }
 
+  _getFormattedParams(notif) {
+    const params = { ...(notif.params || {}) };
+    if (params.date) {
+      params.date = formatDate(params.date, { lang: this.language });
+    }
+    if (notif.bodyKey === 'notifications.gradeApprovedBody') {
+      params.gpa = formatNumber(params.gpa ?? 3.72, { lang: this.language });
+      params.percentMmp = formatNumber(params.percentMmp ?? 100, { decimals: 0, lang: this.language });
+    }
+    if (notif.bodyKey === 'notifications.costDisbursedBody') {
+      params.amount = formatNumber(params.amount ?? 16550, { prefix: '$', lang: this.language });
+    }
+    return params;
+  }
+
   _getNotifTitle(notif) {
     if (notif.customTitle) {
       return notif.customTitle[this.language] || notif.customTitle.en || '';
     }
-    return t(notif.titleKey, notif.params || {});
+    return t(notif.titleKey, this._getFormattedParams(notif));
   }
 
   _getNotifBody(notif) {
     if (notif.customBody) {
       return notif.customBody[this.language] || notif.customBody.en || '';
     }
-    return t(notif.bodyKey, notif.params || {});
+    return t(notif.bodyKey, this._getFormattedParams(notif));
   }
 
   render() {

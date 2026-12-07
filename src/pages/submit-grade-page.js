@@ -3,7 +3,7 @@ import { store } from '../state/store.js';
 import { gradesService } from '../api/gradesService.js';
 import { computeMmpFromAvgGrade } from '../api/mockData.js';
 import { router } from '../router/router.js';
-import { t } from '../i18n/index.js';
+import { t, formatDate, formatNumber } from '../i18n/index.js';
 
 export class SmfSubmitGradePage extends LitElement {
   static properties = {
@@ -72,13 +72,6 @@ export class SmfSubmitGradePage extends LitElement {
     } finally {
       this.loaded = true;
     }
-  }
-
-  _getTodayFormatted() {
-    const now = new Date();
-    const mm = String(now.getMonth() + 1).padStart(2, '0');
-    const dd = String(now.getDate()).padStart(2, '0');
-    return `${mm}/${dd}/${now.getFullYear()}`;
   }
 
   async _handleFileChange(e) {
@@ -213,8 +206,8 @@ export class SmfSubmitGradePage extends LitElement {
             <div class="col-12 col-md-4">
               <label class="form-label">${t('grades.form.startEndDate')}</label>
               <div class="input-group">
-                <input type="text" class="form-control tabular-nums" readonly .value=${this.period.startDate} />
-                <input type="text" class="form-control tabular-nums" readonly .value=${this.period.endDate} />
+                <input type="text" class="form-control tabular-nums" readonly .value=${formatDate(this.period.startDate)} />
+                <input type="text" class="form-control tabular-nums" readonly .value=${formatDate(this.period.endDate)} />
               </div>
             </div>
             <div class="col-6 col-md-2">
@@ -227,7 +220,7 @@ export class SmfSubmitGradePage extends LitElement {
                 type="text"
                 class="form-control text-end font-mono-num"
                 readonly
-                .value=${Number(this.period.mmpPerYear).toFixed(2)}
+                .value=${formatNumber(this.period.mmpPerYear)}
               />
             </div>
           </div>
@@ -245,19 +238,20 @@ export class SmfSubmitGradePage extends LitElement {
                     <div class="d-flex justify-content-between align-items-center mb-2">
                       <span class="small fw-semibold text-muted">${t('grades.form.percentMmp')}</span>
                       <span class="fw-bold font-mono-num ${matched ? 'text-primary' : 'text-dark'}">
-                        ${range.percentMmp}%
+                        ${formatNumber(range.percentMmp, { minDecimals: 0, maxDecimals: 2, suffix: '%' })}
                       </span>
                     </div>
                     <div class="d-flex justify-content-between small mb-1">
                       <span class="text-muted">${t('grades.form.gradeRange')}:</span>
                       <span class="font-mono-num fw-medium text-dark">
-                        ${range.minGrade} – ${range.maxGrade}
+                        ${formatNumber(range.minGrade)} – ${formatNumber(range.maxGrade)}
                       </span>
                     </div>
                     <div class="d-flex justify-content-between small">
                       <span class="text-muted">${t('grades.form.stGradeRange')}:</span>
                       <span class="font-mono-num fw-medium text-dark">
-                        ${range.minSt} – ${range.maxSt}
+                        ${formatNumber(range.minSt, { minDecimals: 0, maxDecimals: 2 })} –
+                        ${formatNumber(range.maxSt, { minDecimals: 0, maxDecimals: 2 })}
                       </span>
                     </div>
                   </div>
@@ -277,7 +271,7 @@ export class SmfSubmitGradePage extends LitElement {
                 type="text"
                 class="form-control tabular-nums"
                 readonly
-                .value=${this._getTodayFormatted()}
+                .value=${formatDate(new Date())}
               />
             </div>
 
@@ -292,7 +286,7 @@ export class SmfSubmitGradePage extends LitElement {
                 min="0"
                 max="4"
                 class="form-control font-mono-num ${this.errors.avgGrades ? 'is-invalid' : ''}"
-                placeholder="${t('grades.form.avgGradesPlaceholder')}"
+                placeholder="${formatNumber(0)} – ${formatNumber(4)}"
                 .value=${this.avgGrades}
                 @input=${(e) => {
                   this.avgGrades = e.target.value;
@@ -313,7 +307,7 @@ export class SmfSubmitGradePage extends LitElement {
                 type="text"
                 class="form-control text-end font-mono-num"
                 readonly
-                .value=${calc.stGrade.toFixed(2)}
+                .value=${formatNumber(calc.stGrade)}
               />
             </div>
 
@@ -323,7 +317,7 @@ export class SmfSubmitGradePage extends LitElement {
                 type="text"
                 class="form-control text-end font-mono-num fw-semibold ${calc.percentMmp > 0 ? 'text-primary' : ''}"
                 readonly
-                .value=${`${calc.percentMmp}%`}
+                .value=${formatNumber(calc.percentMmp, { minDecimals: 0, maxDecimals: 2, suffix: '%' })}
               />
             </div>
 
@@ -333,7 +327,7 @@ export class SmfSubmitGradePage extends LitElement {
                 type="text"
                 class="form-control text-end font-mono-num"
                 readonly
-                .value=${Number(this.period.mmpPerPeriod).toFixed(2)}
+                .value=${formatNumber(this.period.mmpPerPeriod)}
               />
             </div>
 
@@ -343,7 +337,7 @@ export class SmfSubmitGradePage extends LitElement {
                 type="text"
                 class="form-control text-end font-mono-num fw-bold text-dark"
                 readonly
-                .value=${calc.scholarshipAmount.toFixed(2)}
+                .value=${formatNumber(calc.scholarshipAmount)}
               />
             </div>
 

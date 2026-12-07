@@ -4,7 +4,7 @@ import { store } from '../state/store.js';
 import { costsService } from '../api/costsService.js';
 import { CURRENCIES } from '../api/mockData.js';
 import { router } from '../router/router.js';
-import { t } from '../i18n/index.js';
+import { t, formatDate, formatNumber } from '../i18n/index.js';
 
 function createEmptyCostItem(defaultCurrency = 'USD') {
   return {
@@ -231,7 +231,7 @@ export class SmfSubmitCostPage extends LitElement {
         title: t('costs.form.submitSuccessTitle'),
         message: t('costs.form.submitSuccessMessage', {
           period: this.period.periodCode,
-          total: combinedTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+          total: formatNumber(combinedTotal),
         }),
       });
       router.navigate('/costs');
@@ -251,7 +251,7 @@ export class SmfSubmitCostPage extends LitElement {
           <div class="font-mono-num fw-bold text-dark small">
             ${t('costs.form.totalLabel')}
             <span class="text-primary ms-1">
-              $${sectionTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              ${formatNumber(sectionTotal, { prefix: '$' })}
             </span>
           </div>
         </div>
@@ -413,7 +413,7 @@ export class SmfSubmitCostPage extends LitElement {
                       type="text"
                       class="form-control text-end font-mono-num fw-bold text-dark"
                       readonly
-                      .value=${usdVal.toFixed(2)}
+                      .value=${formatNumber(usdVal)}
                     />
                   </div>
                 </div>
@@ -523,8 +523,8 @@ export class SmfSubmitCostPage extends LitElement {
             <div class="col-12 col-md-4">
               <label class="form-label">${t('costs.form.startEndDate')}</label>
               <div class="input-group">
-                <input type="text" class="form-control tabular-nums" readonly .value=${this.period.startDate} />
-                <input type="text" class="form-control tabular-nums" readonly .value=${this.period.endDate} />
+                <input type="text" class="form-control tabular-nums" readonly .value=${formatDate(this.period.startDate)} />
+                <input type="text" class="form-control tabular-nums" readonly .value=${formatDate(this.period.endDate)} />
               </div>
             </div>
             <div class="col-12 col-md-4">
@@ -537,7 +537,7 @@ export class SmfSubmitCostPage extends LitElement {
                 type="text"
                 class="form-control text-end font-mono-num"
                 readonly
-                .value=${Number(this.period.mmpPerYear).toFixed(2)}
+                .value=${formatNumber(this.period.mmpPerYear)}
               />
             </div>
             <div class="col-6 col-md-6">
@@ -546,7 +546,7 @@ export class SmfSubmitCostPage extends LitElement {
                 type="text"
                 class="form-control text-end font-mono-num"
                 readonly
-                .value=${Number(this.period.mmpPerPeriod).toFixed(2)}
+                .value=${formatNumber(this.period.mmpPerPeriod)}
               />
             </div>
           </div>
@@ -567,7 +567,7 @@ export class SmfSubmitCostPage extends LitElement {
             <div class="small fw-semibold">
               <span class="text-muted">${t('costs.form.combinedTotalLabel')}:</span>
               <span class="font-mono-num text-primary fw-bold ms-1">
-                $${combinedTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                ${formatNumber(combinedTotal, { prefix: '$' })}
               </span>
             </div>
           </div>

@@ -1,7 +1,7 @@
 import { LitElement, html } from 'lit';
 import { store } from '../state/store.js';
 import { historyService } from '../api/historyService.js';
-import { t } from '../i18n/index.js';
+import { t, formatDate, formatNumber } from '../i18n/index.js';
 
 export class SmfHistoryV2Page extends LitElement {
   static properties = {
@@ -62,12 +62,6 @@ export class SmfHistoryV2Page extends LitElement {
     } catch {
       this.loaded = true;
     }
-  }
-
-  _formatUsd(val) {
-    const num = Number(val);
-    if (val === null || val === undefined || Number.isNaN(num)) return t('common.na');
-    return `$${num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   }
 
   _formatCheckInMedium(medium) {
@@ -146,7 +140,7 @@ export class SmfHistoryV2Page extends LitElement {
       if (this.filterMode === 'upcoming' && !hasUpcoming) return false;
 
       if (q) {
-        const hay = `${p.periodCode} ${p.startDate} ${p.endDate} ${p.periodNumber}`.toLowerCase();
+        const hay = `${p.periodCode} ${p.startDate} ${p.endDate} ${formatDate(p.startDate)} ${formatDate(p.endDate)} ${p.periodNumber}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -167,7 +161,7 @@ export class SmfHistoryV2Page extends LitElement {
     const ci = p.checkIn || {};
     const docName = ci.document?.name || (typeof ci.document === 'string' ? ci.document : '');
     const interviewer = ci.interviewer || this.student?.representative || t('common.na');
-    const dateTime = ci.date ? `${ci.date}${ci.time ? ` · ${ci.time}` : ''}` : t('common.na');
+    const dateTime = ci.date ? `${formatDate(ci.date)}${ci.time ? ` · ${ci.time}` : ''}` : t('common.na');
     const method = ci.medium ? this._formatCheckInMedium(ci.medium) : t('common.na');
 
     return html`
@@ -188,7 +182,9 @@ export class SmfHistoryV2Page extends LitElement {
               </span>
               <div>
                 <h2 id="smf-checkin-modal-title" class="h6 fw-bold mb-0">${t('historyV2.checkInModalTitle')}</h2>
-                <div class="text-muted small tabular-nums">${p.periodCode} · ${p.startDate} – ${p.endDate}</div>
+                <div class="text-muted small tabular-nums">
+                  ${p.periodCode} · ${formatDate(p.startDate)} – ${formatDate(p.endDate)}
+                </div>
               </div>
             </div>
             <button
@@ -421,7 +417,9 @@ export class SmfHistoryV2Page extends LitElement {
                             </div>
                             <div class="col-6 col-sm-6 col-lg-3">
                               <span class="smf-meta-label text-uppercase">${t('historyV2.dates')}</span>
-                              <span class="smf-meta-value tabular-nums">${p.startDate} - ${p.endDate}</span>
+                              <span class="smf-meta-value tabular-nums">
+                                ${formatDate(p.startDate)} - ${formatDate(p.endDate)}
+                              </span>
                             </div>
                             <div class="col-6 col-sm-6 col-lg-3">
                               <span class="smf-meta-label text-uppercase">${t('history.fields.paymentType')}</span>
@@ -441,20 +439,20 @@ export class SmfHistoryV2Page extends LitElement {
                             status: g.status || 'pending',
                             rows: gDone
                               ? [
-                                  { label: t('history.fields.date'), value: g.dateSent || t('common.na') },
+                                  { label: t('history.fields.date'), value: formatDate(g.dateSent) },
                                   {
                                     label: t('history.fields.avgGrades'),
-                                    value: Number(g.avgGrades).toFixed(2),
+                                    value: formatNumber(g.avgGrades),
                                     mono: true,
                                   },
                                   {
                                     label: t('history.fields.stGrade'),
-                                    value: Number(g.stGrade).toFixed(2),
+                                    value: formatNumber(g.stGrade),
                                     mono: true,
                                   },
                                   {
                                     label: t('history.fields.percentMmp'),
-                                    value: `${Number(g.percentMmp).toFixed(2)}%`,
+                                    value: formatNumber(g.percentMmp, { decimals: 2, suffix: '%' }),
                                     mono: true,
                                     accent: true,
                                   },
@@ -469,20 +467,20 @@ export class SmfHistoryV2Page extends LitElement {
                             highlightLast: true,
                             rows: cDone
                               ? [
-                                  { label: t('history.fields.date'), value: c.dateSent || t('common.na') },
+                                  { label: t('history.fields.date'), value: formatDate(c.dateSent) },
                                   {
                                     label: t('history.fields.cost'),
-                                    value: this._formatUsd(c.schoolCostTotal),
+                                    value: formatNumber(c.schoolCostTotal, { prefix: '$' }),
                                     mono: true,
                                   },
                                   {
                                     label: t('history.fields.others'),
-                                    value: this._formatUsd(c.otherCostsTotal),
+                                    value: formatNumber(c.otherCostsTotal, { prefix: '$' }),
                                     mono: true,
                                   },
                                   {
                                     label: t('history.fields.total'),
-                                    value: this._formatUsd(c.totalUsd),
+                                    value: formatNumber(c.totalUsd, { prefix: '$' }),
                                     mono: true,
                                     accent: true,
                                   },
@@ -496,8 +494,8 @@ export class SmfHistoryV2Page extends LitElement {
                             status: ci.status || 'pending',
                             rows: ciDone
                               ? [
-                                  { label: t('history.fields.date'), value: ci.date || t('common.na') },
-                                  { label: t('history.fields.uploadDate'), value: ci.uploadDate || t('common.na') },
+                                  { label: t('history.fields.date'), value: formatDate(ci.date) },
+                                  { label: t('history.fields.uploadDate'), value: formatDate(ci.uploadDate) },
                                   {
                                     label: t('history.fields.medium'),
                                     value: ci.medium ? this._formatCheckInMedium(ci.medium) : t('common.na'),
@@ -532,12 +530,12 @@ export class SmfHistoryV2Page extends LitElement {
                             highlightLast: true,
                             rows: payDone
                               ? [
-                                  { label: t('history.fields.date'), value: pay.date || t('common.na') },
-                                  { label: t('history.fields.uploadDate'), value: pay.uploadDate || t('common.na') },
-                                  { label: t('history.fields.scheduled'), value: pay.scheduled || t('common.na') },
+                                  { label: t('history.fields.date'), value: formatDate(pay.date) },
+                                  { label: t('history.fields.uploadDate'), value: formatDate(pay.uploadDate) },
+                                  { label: t('history.fields.scheduled'), value: formatDate(pay.scheduled) },
                                   {
                                     label: t('history.fields.payoutUsd'),
-                                    value: this._formatUsd(pay.payoutUsd),
+                                    value: formatNumber(pay.payoutUsd, { prefix: '$' }),
                                     mono: true,
                                     accent: true,
                                   },
@@ -552,13 +550,13 @@ export class SmfHistoryV2Page extends LitElement {
                             <div>
                               <span class="text-muted">${t('historyV2.mmpPerPeriod')}:</span>
                               <span class="font-mono-num fw-semibold text-dark ms-1">
-                                ${this._formatUsd(p.mmpPerPeriod)}
+                                ${formatNumber(p.mmpPerPeriod, { prefix: '$' })}
                               </span>
                             </div>
                             <div>
                               <span class="text-muted">${t('history.fields.scholarshipAmount')}:</span>
                               <span class="font-mono-num fw-bold text-dark ms-1">
-                                ${gDone ? this._formatUsd(g.scholarshipAmount) : t('common.na')}
+                                ${gDone ? formatNumber(g.scholarshipAmount, { prefix: '$' }) : t('common.na')}
                               </span>
                             </div>
                           </div>
@@ -567,13 +565,13 @@ export class SmfHistoryV2Page extends LitElement {
                             <div>
                               <span class="text-muted">${t('history.fields.total')}:</span>
                               <span class="font-mono-num fw-semibold text-dark ms-1">
-                                ${cDone ? this._formatUsd(c.totalUsd) : t('common.na')}
+                                ${cDone ? formatNumber(c.totalUsd, { prefix: '$' }) : t('common.na')}
                               </span>
                             </div>
                             <div>
                               <span class="text-muted">${t('history.fields.payoutUsd')}:</span>
                               <span class="font-mono-num fw-bold text-primary ms-1">
-                                ${payDone ? this._formatUsd(pay.payoutUsd) : t('common.na')}
+                                ${payDone ? formatNumber(pay.payoutUsd, { prefix: '$' }) : t('common.na')}
                               </span>
                             </div>
                           </div>
