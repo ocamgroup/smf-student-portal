@@ -92,7 +92,7 @@ export class SmfSidebar extends LitElement {
               <a
                 href="${item.path}"
                 class="smf-nav-link ${active ? 'is-active' : ''}"
-                title="${this.collapsed ? item.label : ''}"
+                aria-label="${item.label}"
                 @click=${(e) => {
                   e.preventDefault();
                   this._navigate(item.path);

@@ -177,8 +177,9 @@ h1, h2, h3, h4, h5, h6,
 
 /* --- Sneat Card Styling --- */
 .smf-card {
-  background-color: var(--smf-surface);
-  border: 1px solid rgba(67, 89, 113, 0.08);
+  background-color: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(67, 89, 113, 0.1);
   border-radius: 0.55rem;
   box-shadow: var(--smf-card-shadow);
 }
@@ -202,6 +203,13 @@ h1, h2, h3, h4, h5, h6,
   min-height: 100vh;
   width: 100%;
   background-color: var(--smf-canvas);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.16)),
+    url('/assets/aistudio/fondo_3e2fced2.jpeg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
 }
 
 .smf-sidebar-slot {
@@ -261,14 +269,6 @@ h1, h2, h3, h4, h5, h6,
   transition: opacity 0.16s ease;
 }
 
-.smf-layout.is-collapsed .smf-brand-text,
-.smf-layout.is-collapsed .smf-nav-label,
-.smf-layout.is-collapsed .smf-sidebar-footer-card {
-  opacity: 0;
-  pointer-events: none;
-  width: 0;
-  overflow: hidden;
-}
 
 .smf-sidebar-toggle-btn {
   position: absolute;
@@ -334,16 +334,82 @@ h1, h2, h3, h4, h5, h6,
 }
 
 .smf-nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 20px;
-  text-align: center;
+  height: 20px;
+  line-height: 1;
   font-size: 1rem;
   flex-shrink: 0;
 }
 
-.smf-layout.is-collapsed .smf-nav-link {
-  justify-content: center;
-  padding-left: 0;
-  padding-right: 0;
+@media (min-width: 992px) {
+  .smf-layout.is-collapsed .smf-sidebar-brand {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+    gap: 0;
+  }
+
+  .smf-layout.is-collapsed .smf-brand-text,
+  .smf-layout.is-collapsed .smf-sidebar-footer-card {
+    display: none;
+  }
+
+  .smf-layout.is-collapsed .smf-sidebar-nav {
+    padding: 0.5rem 0;
+    align-items: center;
+  }
+
+  .smf-layout.is-collapsed .smf-nav-link {
+    position: relative;
+    justify-content: center;
+    gap: 0;
+    width: 46px;
+    height: 44px;
+    padding: 0;
+    margin: 0 auto;
+  }
+
+  .smf-layout.is-collapsed .smf-nav-label {
+    position: absolute;
+    left: calc(100% + 22px);
+    top: 50%;
+    transform: translateY(-50%) translateX(-4px);
+    background-color: #2b3440;
+    color: #ffffff;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+    padding: 0.42rem 0.78rem;
+    border-radius: 0.42rem;
+    box-shadow: 0 8px 20px rgba(27, 36, 48, 0.22);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    z-index: 1080;
+    transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+  }
+
+  .smf-layout.is-collapsed .smf-nav-label::before {
+    content: '';
+    position: absolute;
+    right: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    border-width: 5px;
+    border-style: solid;
+    border-color: transparent #2b3440 transparent transparent;
+  }
+
+  .smf-layout.is-collapsed .smf-nav-link:hover .smf-nav-label,
+  .smf-layout.is-collapsed .smf-nav-link:focus-visible .smf-nav-label {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(-50%) translateX(0);
+  }
 }
 
 .smf-main-wrapper {
@@ -355,7 +421,8 @@ h1, h2, h3, h4, h5, h6,
 }
 
 .smf-navbar {
-  background-color: var(--smf-surface);
+  background-color: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(8px);
   border-radius: 0.55rem;
   box-shadow: var(--smf-card-shadow);
   padding: 0.65rem 1.15rem;
@@ -382,8 +449,10 @@ h1, h2, h3, h4, h5, h6,
   max-width: 1380px;
   margin: 2rem auto 0;
   padding-top: 1rem;
-  border-top: 1px solid rgba(67, 89, 113, 0.08);
-  color: var(--smf-text-muted);
+  border-top: 1px solid rgba(56, 69, 81, 0.14);
+  color: #384551;
+  font-weight: 500;
+  text-shadow: 0 1px 3px rgba(255, 255, 255, 0.85);
   font-size: 0.825rem;
   display: flex;
   flex-wrap: wrap;
@@ -475,14 +544,40 @@ h1, h2, h3, h4, h5, h6,
   justify-content: center;
   align-items: center;
   padding: 1.5rem 1rem;
-  background: radial-gradient(circle at top right, rgba(217, 119, 6, 0.08), transparent 45%),
-              var(--smf-canvas);
+  background-color: var(--smf-canvas);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.1)),
+    url('/assets/aistudio/fondo_3e2fced2.jpeg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+.smf-auth-page .smf-icon-btn {
+  background-color: rgba(255, 255, 255, 0.86);
+  border-color: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 2px 10px rgba(56, 69, 81, 0.12);
+}
+
+.smf-auth-page .smf-icon-btn:hover {
+  background-color: #ffffff;
+}
+
+.smf-auth-page footer {
+  color: #384551 !important;
+  font-weight: 500;
+  text-shadow: 0 1px 3px rgba(255, 255, 255, 0.85);
 }
 
 .smf-auth-card {
   width: 100%;
   max-width: 440px;
   padding: 2rem 2rem 1.75rem;
+  background-color: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 14px 36px rgba(56, 69, 81, 0.16);
 }
 
 @media (max-width: 575.98px) {
@@ -492,9 +587,17 @@ h1, h2, h3, h4, h5, h6,
 }
 
 .smf-auth-logo {
-  width: 82px;
-  height: 82px;
+  width: auto;
+  max-width: 100%;
+  height: clamp(104px, 26vw, 120px);
   object-fit: contain;
+}
+
+@media (min-width: 576px) {
+  .smf-auth-logo {
+    min-height: 150px;
+    height: clamp(150px, 16vw, 168px);
+  }
 }
 
 /* --- Navbar Dropdowns & Avatar --- */
@@ -1064,7 +1167,7 @@ smf-date-input {
   bottom: 1.4rem;
   left: 33px;
   width: 2px;
-  background-color: #dfe3ec;
+  background-color: rgba(56, 69, 81, 0.22);
 }
 
 .smf-timeline-item {
