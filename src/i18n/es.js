@@ -43,7 +43,7 @@ export default {
     grades: 'Notas',
     costs: 'Costos',
     history: 'Historial',
-    historyV2: 'History V2',
+    historyV2: 'Historial',
     toggleSidebar: 'Contraer menú lateral',
     openMenu: 'Abrir menú de navegación',
     notifications: 'Notificaciones',

@@ -63,6 +63,8 @@ export class SmfNavbar extends LitElement {
         return `${t('nav.costs')} / ${t('costs.form.title')}`;
       case 'history':
         return t('nav.history');
+      case 'history-v2':
+        return t('nav.historyV2');
       case 'profile':
         return t('profile.pageTitle');
       case 'change-password':

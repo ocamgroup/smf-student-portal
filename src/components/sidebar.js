@@ -52,7 +52,6 @@ export class SmfSidebar extends LitElement {
       { key: 'home', path: '/home', icon: 'fa-solid fa-house', label: t('nav.home') },
       { key: 'grades', path: '/grades', icon: 'fa-regular fa-star', label: t('nav.grades') },
       { key: 'costs', path: '/costs', icon: 'fa-solid fa-dollar-sign', label: t('nav.costs') },
-      { key: 'history', path: '/history', icon: 'fa-regular fa-calendar-days', label: t('nav.history') },
       { key: 'history-v2', path: '/history-v2', icon: 'fa-solid fa-timeline', label: t('nav.historyV2') },
     ];
 
