@@ -136,12 +136,7 @@ export class SmfSubmitGradePage extends LitElement {
 
   render() {
     if (!this.loaded) {
-      return html`
-        <div class="smf-card p-5 text-center text-muted">
-          <i class="fa-solid fa-spinner fa-spin fs-4 text-primary mb-2 d-block"></i>
-          <span>${t('common.loading')}</span>
-        </div>
-      `;
+      return html`<div class="smf-card p-5" style="min-height: 220px;"></div>`;
     }
 
     if (!this.period || !this.period.isFirstPending) {

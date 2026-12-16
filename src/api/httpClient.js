@@ -340,22 +340,30 @@ export const httpClient = axios.create({
 // Global loader interceptors for all Axios requests
 httpClient.interceptors.request.use(
   (config) => {
-    store.startLoading();
+    if (!config?.skipGlobalLoader) {
+      store.startLoading();
+    }
     return config;
   },
   (error) => {
-    store.stopLoading();
+    if (!error?.config?.skipGlobalLoader) {
+      store.stopLoading();
+    }
     return Promise.reject(error);
   }
 );
 
 httpClient.interceptors.response.use(
   (response) => {
-    store.stopLoading();
+    if (!response?.config?.skipGlobalLoader) {
+      store.stopLoading();
+    }
     return response;
   },
   (error) => {
-    store.stopLoading();
+    if (!error?.config?.skipGlobalLoader) {
+      store.stopLoading();
+    }
     return Promise.reject(error);
   }
 );

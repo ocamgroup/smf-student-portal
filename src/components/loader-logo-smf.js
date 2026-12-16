@@ -59,6 +59,7 @@ export class LoaderLogoSmf extends LitElement {
     .logo-loader {
       display: grid;
       place-items: center;
+      gap: 1.35rem;
     }
 
     .logo-loader svg {
@@ -66,6 +67,17 @@ export class LoaderLogoSmf extends LitElement {
       height: auto;
       display: block;
       overflow: visible;
+    }
+
+    .loader-label {
+      font-family: var(--bs-font-sans-serif, 'Public Sans', system-ui, -apple-system, sans-serif);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      line-height: 1.4;
+      letter-spacing: 0.015em;
+      color: #384551;
+      text-align: center;
+      user-select: none;
     }
 
     /* 0. Rotación pendular solo en los escalones alrededor del centro del cielo */
@@ -404,6 +416,7 @@ export class LoaderLogoSmf extends LitElement {
             />
           </g>
         </svg>
+        ${this.label ? html`<span class="loader-label">${this.label}</span>` : ''}
       </div>
     `;
   }

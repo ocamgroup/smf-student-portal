@@ -614,7 +614,7 @@ export class SmfProfilePage extends LitElement {
           </div>
 
           ${!this.loaded
-            ? html`<div class="py-5 text-center text-muted small">${t('common.loading')}</div>`
+            ? html`<div class="py-5" style="min-height: 220px;"></div>`
             : html`
                 <div class="smf-app-layout">
                   <div class="smf-app-sections-col d-flex flex-column gap-3">

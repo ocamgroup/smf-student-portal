@@ -1,6 +1,7 @@
 import { LitElement, html, css } from 'lit';
 import { store } from '../state/store.js';
 import { t } from '../i18n/index.js';
+import './loader-logo-smf.js';
 
 export class SmfGlobalLoader extends LitElement {
   static properties = {
@@ -19,7 +20,7 @@ export class SmfGlobalLoader extends LitElement {
       left: 0;
       right: 0;
       height: 3.5px;
-      z-index: 2000;
+      z-index: 2002;
       pointer-events: none;
       opacity: 0;
       background-color: rgba(217, 119, 6, 0.16);
@@ -39,41 +40,26 @@ export class SmfGlobalLoader extends LitElement {
       animation: smf-indeterminate 1.05s cubic-bezier(0.4, 0, 0.2, 1) infinite;
     }
 
-    .loader-pill {
+    .loader-overlay {
       position: fixed;
-      top: 14px;
-      left: 50%;
-      transform: translate(-50%, -16px);
-      z-index: 2001;
-      display: inline-flex;
+      inset: 0;
+      z-index: 2000;
+      display: flex;
       align-items: center;
-      gap: 0.5rem;
-      padding: 0.42rem 0.9rem;
-      border-radius: 999px;
-      background-color: #ffffff;
-      border: 1px solid rgba(217, 119, 6, 0.3);
-      box-shadow: 0 6px 20px rgba(67, 89, 113, 0.18);
-      color: #384551;
-      font-family: 'Public Sans', system-ui, sans-serif;
-      font-size: 0.8rem;
-      font-weight: 600;
+      justify-content: center;
+      background-color: rgba(248, 250, 252, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       opacity: 0;
+      visibility: hidden;
       pointer-events: none;
-      transition: opacity 0.18s ease, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: opacity 0.2s ease, visibility 0.2s ease;
     }
 
-    .loader-pill.is-active {
+    .loader-overlay.is-active {
       opacity: 1;
-      transform: translate(-50%, 0);
-    }
-
-    .spinner {
-      width: 14px;
-      height: 14px;
-      border: 2px solid rgba(217, 119, 6, 0.22);
-      border-top-color: #d97706;
-      border-radius: 50%;
-      animation: smf-spin 0.65s linear infinite;
+      visibility: visible;
+      pointer-events: auto;
     }
 
     @keyframes smf-indeterminate {
@@ -82,12 +68,6 @@ export class SmfGlobalLoader extends LitElement {
       }
       100% {
         transform: translateX(310%);
-      }
-    }
-
-    @keyframes smf-spin {
-      to {
-        transform: rotate(360deg);
       }
     }
   `;
@@ -118,12 +98,16 @@ export class SmfGlobalLoader extends LitElement {
         <div class="loader-bar-fill"></div>
       </div>
       <div
-        class="loader-pill ${this.isLoading ? 'is-active' : ''}"
+        class="loader-overlay ${this.isLoading ? 'is-active' : ''}"
         role="status"
         aria-live="polite"
+        aria-hidden=${!this.isLoading}
       >
-        <span class="spinner" aria-hidden="true"></span>
-        <span>${t('common.loading')}</span>
+        <loader-logo-smf
+          size="min(46vw, 180px)"
+          label=${t('common.loading')}
+          ?paused=${!this.isLoading}
+        ></loader-logo-smf>
       </div>
     `;
   }

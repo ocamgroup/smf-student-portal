@@ -51,6 +51,7 @@ export class SmfHomePage extends LitElement {
   }
 
   async _fetchOverview() {
+    store.startLoading();
     try {
       const [gradesData, costsData, historyData, profileData] = await Promise.all([
         gradesService.getPeriods(),
@@ -64,8 +65,11 @@ export class SmfHomePage extends LitElement {
       this.student = gradesData.student || costsData.student || historyData.student || null;
       this.profile = profileData.profile || null;
       this.loaded = true;
+      await this.updateComplete;
     } catch {
       this.loaded = true;
+    } finally {
+      store.stopLoading();
     }
   }
 
@@ -278,12 +282,7 @@ export class SmfHomePage extends LitElement {
               </div>
 
               ${!this.loaded
-                ? html`
-                    <div class="smf-card p-5 text-center text-muted flex-grow-1 d-flex flex-column justify-content-center">
-                      <i class="fa-solid fa-spinner fa-spin text-primary fs-4 mb-2"></i>
-                      <span class="small">${t('common.loading')}</span>
-                    </div>
-                  `
+                ? html`<div class="smf-card p-5 flex-grow-1" style="min-height: 220px;"></div>`
                 : firstPendingGrade
                 ? html`
                     <smf-period-card
@@ -336,12 +335,7 @@ export class SmfHomePage extends LitElement {
               </div>
 
               ${!this.loaded
-                ? html`
-                    <div class="smf-card p-5 text-center text-muted flex-grow-1 d-flex flex-column justify-content-center">
-                      <i class="fa-solid fa-spinner fa-spin text-primary fs-4 mb-2"></i>
-                      <span class="small">${t('common.loading')}</span>
-                    </div>
-                  `
+                ? html`<div class="smf-card p-5 flex-grow-1" style="min-height: 220px;"></div>`
                 : firstPendingCost
                 ? html`
                     <smf-period-card
@@ -399,12 +393,7 @@ export class SmfHomePage extends LitElement {
               </div>
 
               ${!this.loaded
-                ? html`
-                    <div class="smf-card p-5 text-center text-muted flex-grow-1 d-flex flex-column justify-content-center">
-                      <i class="fa-solid fa-spinner fa-spin text-primary fs-4 mb-2"></i>
-                      <span class="small">${t('common.loading')}</span>
-                    </div>
-                  `
+                ? html`<div class="smf-card p-5 flex-grow-1" style="min-height: 220px;"></div>`
                 : firstPendingCheckIn
                 ? html`
                     <article class="smf-card h-100 d-flex flex-column flex-grow-1">
@@ -504,12 +493,7 @@ export class SmfHomePage extends LitElement {
               </div>
 
               ${!this.loaded
-                ? html`
-                    <div class="smf-card p-5 text-center text-muted flex-grow-1 d-flex flex-column justify-content-center">
-                      <i class="fa-solid fa-spinner fa-spin text-primary fs-4 mb-2"></i>
-                      <span class="small">${t('common.loading')}</span>
-                    </div>
-                  `
+                ? html`<div class="smf-card p-5 flex-grow-1" style="min-height: 220px;"></div>`
                 : firstPendingPayment
                 ? html`
                     <article class="smf-card h-100 d-flex flex-column flex-grow-1">
@@ -637,12 +621,7 @@ export class SmfHomePage extends LitElement {
           </div>
 
           ${!this.loaded
-            ? html`
-                <div class="smf-chart-host d-flex flex-column align-items-center justify-content-center text-muted">
-                  <i class="fa-solid fa-spinner fa-spin text-primary fs-4 mb-2"></i>
-                  <span class="small">${t('common.loading')}</span>
-                </div>
-              `
+            ? html`<div class="smf-chart-host"></div>`
             : html`
                 <smf-evolution-chart
                   variant="grades"
@@ -674,12 +653,7 @@ export class SmfHomePage extends LitElement {
           </div>
 
           ${!this.loaded
-            ? html`
-                <div class="smf-chart-host d-flex flex-column align-items-center justify-content-center text-muted">
-                  <i class="fa-solid fa-spinner fa-spin text-primary fs-4 mb-2"></i>
-                  <span class="small">${t('common.loading')}</span>
-                </div>
-              `
+            ? html`<div class="smf-chart-host"></div>`
             : html`
                 <smf-evolution-chart
                   variant="costs"
@@ -711,12 +685,7 @@ export class SmfHomePage extends LitElement {
           </div>
 
           ${!this.loaded
-            ? html`
-                <div class="smf-chart-host d-flex flex-column align-items-center justify-content-center text-muted">
-                  <i class="fa-solid fa-spinner fa-spin text-primary fs-4 mb-2"></i>
-                  <span class="small">${t('common.loading')}</span>
-                </div>
-              `
+            ? html`<div class="smf-chart-host"></div>`
             : html`
                 <smf-evolution-chart
                   variant="payments"

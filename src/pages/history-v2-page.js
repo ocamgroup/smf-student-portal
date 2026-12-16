@@ -357,12 +357,7 @@ export class SmfHistoryV2Page extends LitElement {
 
         <!-- Timeline View -->
         ${!this.loaded
-          ? html`
-              <div class="smf-card p-5 text-center text-muted">
-                <i class="fa-solid fa-spinner fa-spin text-primary fs-4 mb-2 d-block"></i>
-                <span class="small">${t('common.loading')}</span>
-              </div>
-            `
+          ? html`<div class="smf-card p-5" style="min-height: 220px;"></div>`
           : filtered.length === 0
           ? html`
               <div class="smf-card p-5 text-center text-muted">
